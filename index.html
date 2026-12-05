@@ -43,6 +43,14 @@ section{display:flex;flex-direction:column;gap:14px}
 .add button{height:44px;padding:0 16px;border-radius:12px;color:var(--acc);font-weight:800}
 .vf{position:relative;aspect-ratio:4/3;background:#0A0F14;border-radius:22px;overflow:hidden}
 #reader{position:absolute;inset:0;border:0!important}#reader video{width:100%!important;height:100%!important;object-fit:cover}
+#scanok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:rgba(15,123,95,.96);color:#fff;border-radius:20px;padding:16px 24px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 12px 32px rgba(0,0,0,.4);pointer-events:none;text-align:center;max-width:86%}
+#scanok svg{width:36px;height:36px}
+#scanok b{font-size:20px;font-weight:800;letter-spacing:.02em;word-break:break-all}
+#scanok small{color:rgba(255,255,255,.85);font-size:13px;font-weight:600}
+#scanok.show{animation:okpop .3s cubic-bezier(.2,.9,.3,1.35)}
+#scanok.out{animation:okout .28s ease forwards}
+@keyframes okpop{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
+@keyframes okout{to{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
 .irow{display:flex;align-items:center;gap:8px;min-height:72px;padding:0 8px 0 20px}
 .code{font-size:20px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .step{display:flex;align-items:center;background:#F1F3F5;border-radius:999px;padding:3px}
@@ -107,7 +115,7 @@ button,.round{transition:transform .12s ease,background-color .15s}
 
 <section id="detail" hidden>
   <p id="dstat" style="color:var(--mut);font-weight:600;margin-top:-4px"></p>
-  <div id="vf" class="vf" hidden><div id="reader"></div></div>
+  <div id="vf" class="vf" hidden><div id="reader"></div><div id="scanok" role="status" hidden><svg fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6"/></svg><b id="okcode"></b><small id="okmsg">Scan successful</small></div></div>
   <div id="filedec" hidden></div>
   <div class="add"><input id="code" type="text" autocapitalize="characters" autocomplete="off" placeholder="Type or scan an item code" aria-label="Item code"><button data-a="add">Add</button></div>
   <ul id="ilist" class="list"></ul>
@@ -146,9 +154,18 @@ function tween(el,from,to,ms=500){
 }
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
-let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,delTimer;
+let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,delTimer,okTimer;
 
 function toast(t,m,err){const e=$('toast');$('tt').textContent=t;$('tm').textContent=m;e.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2800);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
+
+let ac;
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.2);o.start();o.stop(ac.currentTime+.21)}catch(e){}}
+function showScanOk(c,dup){
+  const el=$('scanok');clearTimeout(okTimer);
+  $('okcode').textContent=c;$('okmsg').textContent=dup?'Scan successful · qty +1':'Scan successful · new item';
+  el.hidden=false;el.classList.remove('out');void el.offsetWidth;el.classList.add('show');
+  okTimer=setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('show','out')},300)},1500);
+}
 
 function render(flash,bump,isNew){
   const home=cur===null,changed=home!==wasHome;wasHome=home;
@@ -176,7 +193,12 @@ function addItem(raw,cam){
   const now=Date.now();if(cam&&c===last.c&&now-last.t<1500)return;last={c,t:now};
   const it=db.pallets[cur],dup=c in it;it[c]=(it[c]||0)+1;save();render(c,c,!dup);
   if(cam){const v=$('vf');v.classList.remove('hit');void v.offsetWidth;v.classList.add('hit')}
-  toast(dup?'Added 1 more':'Item added',`${c} on pallet ${cur}, now ${it[c]}`);
+  if(cam){
+    beep();showScanOk(c,dup);
+    toast('Scan successful',`${c} · pallet ${cur} · qty ${it[c]}`);
+  }else{
+    toast(dup?'Added 1 more':'Item added',`${c} on pallet ${cur}, now ${it[c]}`);
+  }
   $('code').value='';
 }
 function setQty(c,n){db.pallets[cur][c]=Math.max(1,n||1);save();render(null,c)}
@@ -246,7 +268,7 @@ $('newid').addEventListener('keydown',e=>{if(e.key==='Enter')act.create()});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))act.close()});
 $('photo').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const s=new Html5Qrcode('filedec');const t=await s.scanFile(f,false);s.clear();addItem(t)}
+  try{const s=new Html5Qrcode('filedec');const t=await s.scanFile(f,false);s.clear();addItem(t,true)}
   catch(x){toast('No QR code found','Center the code and try again.',1)}
   e.target.value='';
 });
