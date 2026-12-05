@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F5F7">
+<title>PalletTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--bg:#F4F5F7;--ink:#111827;--mut:#6B7280;--line:#ECEEF1;--acc:#0F7B5F;--soft:#E3F4EE;--sh:0 1px 2px rgba(16,24,40,.05);--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;touch-action:manipulation}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input{font:inherit;font-size:16px!important;color:var(--ink);min-width:0}
+:focus-visible{outline:3px solid #1D6FEA;outline-offset:2px}
+h1,h2,p{margin:0}small{font-size:13px;color:var(--mut);font-weight:500}
+.grow{flex:1;min-width:0}
+header{position:sticky;top:0;z-index:30;background:rgba(244,245,247,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(10px + var(--sat)) 16px 8px}
+header .in{max-width:520px;margin:auto;display:flex;align-items:center;gap:10px;min-height:48px}
+header h1{font-size:28px;font-weight:800;letter-spacing:-.02em;flex:1;line-height:1.1}
+.ib{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--sh);display:grid;place-items:center}
+.ib svg{width:22px;height:22px}
+main{max-width:520px;margin:0 auto;padding:6px 16px calc(120px + var(--sab))}
+section{display:flex;flex-direction:column;gap:14px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:22px;box-shadow:var(--sh);padding:18px 0}
+.sum>div{padding:0 16px;display:flex;flex-direction:column;gap:2px}
+.sum>div+div{border-left:1px solid var(--line)}
+.sum b{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:0 16px;height:52px;color:var(--mut)}
+.search svg{width:20px;height:20px;flex:none}
+.search input,.add input{flex:1;border:0;background:none;height:100%}
+.search input:focus,.add input:focus{outline:none}
+.list{background:#fff;border-radius:22px;box-shadow:var(--sh);overflow:hidden;list-style:none;margin:0;padding:0}
+.prow{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:0 16px 0 20px;text-align:left}
+.prow+.prow,.irow+.irow{box-shadow:inset 0 1px 0 var(--line)}
+.prow:active{background:#F7F8FA}
+.prow b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.prow .qty{text-align:right}.prow .qty small{display:block}
+.prow i{font-style:normal;font-size:22px;color:#B6BCC6}
+.empty{color:var(--mut);text-align:center;padding:28px 16px;font-size:15px;list-style:none}
+.add{display:flex;align-items:center;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:0 6px 0 18px;height:56px}
+.add button{height:44px;padding:0 16px;border-radius:12px;color:var(--acc);font-weight:800}
+.vf{position:relative;aspect-ratio:4/3;background:#0A0F14;border-radius:22px;overflow:hidden}
+#reader{position:absolute;inset:0;border:0!important}#reader video{width:100%!important;height:100%!important;object-fit:cover}
+.irow{display:flex;align-items:center;gap:8px;min-height:72px;padding:0 8px 0 20px}
+.code{font-size:20px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step{display:flex;align-items:center;background:#F1F3F5;border-radius:999px;padding:3px}
+.step button{width:40px;height:40px;border-radius:50%;font-size:22px;font-weight:700}
+.step button:active{background:#fff}
+.step input{width:42px;height:40px;text-align:center;border:0;background:none;font-weight:800;font-size:18px!important;-moz-appearance:textfield}
+.x{width:44px;height:44px;color:#9AA1AC;font-size:16px}
+.flash{animation:fl .9s ease-out}@keyframes fl{from{background:var(--soft)}to{background:transparent}}
+.link{text-decoration:underline;font-weight:600;min-height:44px;align-self:center;color:var(--mut)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:24px 16px calc(14px + var(--sab));background:linear-gradient(to top,var(--bg) 62%,rgba(244,245,247,0))}
+.bar>div{max-width:520px;margin:auto;display:flex;gap:10px}
+.pill{flex:1;height:56px;border-radius:28px;background:var(--acc);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(15,123,95,.28)}
+.pill.stop{background:var(--ink);box-shadow:0 6px 16px rgba(17,24,39,.25)}
+.pill:active,.round:active,.btn:active{transform:scale(.97)}
+.round{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:var(--sh),0 0 0 1px var(--line);display:grid;place-items:center;cursor:pointer}
+.round svg{width:24px;height:24px}
+.btn{height:52px;border-radius:26px;background:var(--ink);color:#fff;font-weight:800;width:100%}
+.btn.alt{background:#F1F3F5;color:var(--ink)}
+.field{width:100%;height:56px;border:0;border-radius:16px;padding:0 16px;background:#F1F3F5;font-weight:800;font-size:22px!important;text-transform:uppercase}
+.field:focus{outline:2px solid var(--acc)}
+#toast{position:fixed;z-index:70;left:16px;right:16px;top:calc(72px + var(--sat));max-width:488px;margin:auto;background:var(--ink);color:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 12px 28px rgba(17,24,39,.3);opacity:0;transform:translateY(-10px);transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.3,1.25);pointer-events:none;display:flex;gap:12px;align-items:center}
+#toast::before{content:'';width:10px;height:10px;border-radius:50%;background:#34D399;flex:none}
+#toast.show{opacity:1;transform:none}#toast.err::before{background:#F87171}
+#toast b{display:block;font-weight:700}#toast span{font-size:14px;color:#B7C0CC}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(17,24,39,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:10px 20px calc(20px + var(--sab));display:flex;flex-direction:column;gap:12px}
+.sheet::before{content:'';width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 6px}
+.sheet h2{font-size:24px;font-weight:800}
+button,.round{transition:transform .12s ease,background-color .15s}
+.prow:active{transform:scale(.985)}.ib:active,.step button:active{transform:scale(.9)}
+@keyframes inr{from{opacity:0;transform:translateX(28px)}}
+@keyframes inl{from{opacity:0;transform:translateX(-28px)}}
+.to-r{animation:inr .26s cubic-bezier(.2,.8,.2,1)}.to-l{animation:inl .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes tin{from{opacity:0;transform:translateX(10px)}}.tin{animation:tin .24s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}#back:not([hidden]){animation:pop .2s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}.bar:not([hidden])>div{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes rowin{from{opacity:0;transform:scale(.96) translateY(-8px)}}.irow.new{animation:rowin .28s cubic-bezier(.2,.9,.3,1.1),fl .9s ease-out}
+@keyframes rowout{from{max-height:72px}to{opacity:0;transform:translateX(30px);max-height:0;min-height:0}}.irow.out{overflow:hidden;animation:rowout .18s ease-in forwards}
+@keyframes bump{40%{transform:scale(1.4);color:var(--acc)}}.step input.bump{animation:bump .26s ease-out}
+@keyframes vfin{from{opacity:0;transform:scale(.96)}}.vf:not([hidden]){animation:vfin .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes hit{from{box-shadow:0 0 0 0 rgba(52,211,153,.9)}to{box-shadow:0 0 0 16px rgba(52,211,153,0)}}.vf.hit{animation:hit .45s ease-out}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}.pill.stop::before{content:'';width:10px;height:10px;border-radius:50%;background:#F87171;animation:pulse 1.3s ease-in-out infinite}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes fadeout{to{opacity:0}}@keyframes down{to{transform:translateY(100%)}}
+.modal:not([hidden]){animation:fade .2s}.modal:not([hidden]) .sheet{animation:up .28s cubic-bezier(.2,.9,.3,1)}
+.modal.closing{animation:fadeout .16s forwards}.modal.closing .sheet{animation:down .16s ease-in forwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header><div class="in">
+  <button id="back" class="ib" data-a="back" aria-label="Back to pallets" hidden><svg fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="title">Pallets</h1>
+  <button class="ib" data-a="export" aria-label="Export CSV"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg></button>
+</div></header>
+<div id="toast" role="status"><div><b id="tt"></b><span id="tm"></span></div></div>
+
+<main>
+<section id="home">
+  <div id="tiles" class="sum"></div>
+  <label class="search"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="search" type="search" placeholder="Search pallet or item" aria-label="Search pallets or items"></label>
+  <div id="plist" class="list"></div>
+</section>
+
+<section id="detail" hidden>
+  <p id="dstat" style="color:var(--mut);font-weight:600;margin-top:-4px"></p>
+  <div id="vf" class="vf" hidden><div id="reader"></div></div>
+  <div id="filedec" hidden></div>
+  <div class="add"><input id="code" type="text" autocapitalize="characters" autocomplete="off" placeholder="Type or scan an item code" aria-label="Item code"><button data-a="add">Add</button></div>
+  <ul id="ilist" class="list"></ul>
+  <button id="delbtn" class="link" data-a="delete">Delete pallet</button>
+</section>
+</main>
+
+<div id="bar-home" class="bar"><div><button class="pill" data-a="new"><svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New pallet</button></div></div>
+<div id="bar-detail" class="bar" hidden><div>
+  <button id="scanbtn" class="pill" data-a="scan">Scan</button>
+  <label class="round" aria-label="Scan from a photo"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.9a2 2 0 001.7-.9l.8-1.2A2 2 0 0110.1 4h3.8a2 2 0 011.7.9l.8 1.2a2 2 0 001.7.9H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
+</div></div>
+
+<div id="modal" class="modal" hidden><div class="sheet">
+  <h2>New pallet</h2>
+  <label><small style="display:block;margin-bottom:6px">Pallet number</small><input id="newid" class="field" type="text" autocomplete="off"></label>
+  <button class="btn" style="background:var(--acc)" data-a="create">Create pallet</button>
+  <button class="btn alt" data-a="close">Cancel</button>
+</div></div>
+
+<script>
+
+const KEY='pallettrack_simple_v1';
+let db=null;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||!db.pallets)db={pallets:{'001':{A001:3,A002:4},'002':{A001:5,B100:2,C200:6},'003':{B100:8}}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let prevT=[],wasHome=true,modalTimer;
+function tween(el,from,to,ms=500){
+  if(RM||from===to)return;
+  const t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0);
+}
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,delTimer;
+
+function toast(t,m,err){const e=$('toast');$('tt').textContent=t;$('tm').textContent=m;e.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2800);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
+
+function render(flash,bump,isNew){
+  const home=cur===null,changed=home!==wasHome;wasHome=home;
+  $('home').hidden=!home;$('detail').hidden=home;$('back').hidden=home;$('bar-home').hidden=!home;$('bar-detail').hidden=home;
+  $('title').textContent=home?'Pallets':'Pallet '+cur;
+  if(changed){for(const [el,cl] of [[$(home?'home':'detail'),home?'to-l':'to-r'],[$('title'),'tin']]){el.classList.remove('to-r','to-l','tin');void el.offsetWidth;el.classList.add(cl)}window.scrollTo(0,0)}
+  if(home){
+    const ids=Object.keys(db.pallets).sort(nat),q=$('search').value.trim().toUpperCase(),codes=new Set();let tot=0;
+    ids.forEach(p=>{for(const c in db.pallets[p]){codes.add(c);tot+=db.pallets[p][c]}});
+    $('tiles').innerHTML=[['Pallets',ids.length],['Items',codes.size],['Total qty',tot]].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+    const vals=[ids.length,codes.size,tot];
+    $('tiles').querySelectorAll('b').forEach((b,i)=>tween(b,prevT[i]===undefined?0:prevT[i],vals[i]));prevT=vals;
+    const vis=ids.filter(p=>!q||p.includes(q)||Object.keys(db.pallets[p]).some(c=>c.includes(q)));
+    $('plist').innerHTML=vis.length?vis.map(p=>`<button class="prow" data-a="open" data-p="${esc(p)}"><span class="grow"><b>${esc(p)}</b><small>${plural(Object.keys(db.pallets[p]).length,'item')}</small></span><span class="qty"><b>${sum(db.pallets[p])}</b><small>total qty</small></span><i>›</i></button>`).join(''):`<p class="empty">${ids.length?'No pallets match your search.':'No pallets yet. Tap New pallet.'}</p>`;
+  }else{
+    const it=db.pallets[cur]||{},cs=Object.keys(it);
+    $('dstat').textContent=`${plural(cs.length,'item')}, ${sum(it)} total qty`;
+    $('ilist').innerHTML=cs.length?cs.map(c=>`<li class="irow${c===flash?' flash':''}${c===flash&&isNew?' new':''}" data-row="${esc(c)}"><b class="code">${esc(c)}</b><div class="step"><button data-a="dec" data-c="${esc(c)}" aria-label="Decrease ${esc(c)}">−</button><input class="${c===bump?'bump':''}" type="number" inputmode="numeric" min="1" value="${it[c]}" data-c="${esc(c)}" aria-label="Quantity of ${esc(c)}"><button data-a="inc" data-c="${esc(c)}" aria-label="Increase ${esc(c)}">+</button></div><button class="x" data-a="del" data-c="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></li>`).join(''):'<li class="empty">Nothing scanned yet. Tap Scan, or type a code.</li>';
+    const f=document.querySelector('.flash');if(f)f.scrollIntoView({block:'nearest'});
+  }
+}
+
+function addItem(raw,cam){
+  const c=(raw||'').trim().toUpperCase();if(!c||cur===null)return;
+  const now=Date.now();if(cam&&c===last.c&&now-last.t<1500)return;last={c,t:now};
+  const it=db.pallets[cur],dup=c in it;it[c]=(it[c]||0)+1;save();render(c,c,!dup);
+  if(cam){const v=$('vf');v.classList.remove('hit');void v.offsetWidth;v.classList.add('hit')}
+  toast(dup?'Added 1 more':'Item added',`${c} on pallet ${cur}, now ${it[c]}`);
+  $('code').value='';
+}
+function setQty(c,n){db.pallets[cur][c]=Math.max(1,n||1);save();render(null,c)}
+
+async function startScan(){
+  $('vf').hidden=false;
+  try{
+    qr=new Html5Qrcode('reader');
+    await qr.start({facingMode:'environment'},{fps:10,aspectRatio:1.3333,qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*.7);return{width:s,height:s}}},t=>addItem(t,true),()=>{});
+    scanning=true;$('scanbtn').textContent='Done scanning';$('scanbtn').classList.add('stop');
+  }catch(e){$('vf').hidden=true;toast('Camera unavailable','Allow camera access (needs HTTPS), use Photo, or type the code.',1)}
+}
+async function stopScan(){
+  if(qr&&scanning){try{await qr.stop();qr.clear()}catch(e){}}
+  scanning=false;$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
+}
+
+const act={
+  open:async(p)=>{cur=p;render()},
+  back:()=>{const st=stopScan();cur=null;render();return st},
+  scan:()=>scanning?stopScan():startScan(),
+  add:()=>addItem($('code').value),
+  inc:(p,c)=>setQty(c,db.pallets[cur][c]+1),
+  dec:(p,c)=>setQty(c,db.pallets[cur][c]-1),
+  del:(p,c)=>{
+    const r=[...document.querySelectorAll('.irow')].find(x=>x.dataset.row===c);
+    const go=()=>{delete db.pallets[cur][c];save();render()};
+    if(r&&!RM){r.classList.add('out');setTimeout(go,180)}else go();
+  },
+  new:()=>{
+    const n=Object.keys(db.pallets).map(x=>parseInt(x,10)).filter(x=>!isNaN(x));
+    $('newid').value=String((n.length?Math.max(...n):0)+1).padStart(3,'0');
+    clearTimeout(modalTimer);$('modal').classList.remove('closing');$('modal').hidden=false;setTimeout(()=>$('newid').select(),50);
+  },
+  close:()=>{
+    const m=$('modal');m.classList.add('closing');
+    modalTimer=setTimeout(()=>{m.hidden=true;m.classList.remove('closing')},160);
+  },
+  create:()=>{
+    const id=$('newid').value.trim().toUpperCase();
+    if(!id){toast('Enter a pallet number','For example 006 or RACK-A1.',1);return}
+    if(!db.pallets[id]){db.pallets[id]={};save()}
+    $('modal').hidden=true;cur=id;render();
+  },
+  delete:async()=>{
+    const b=$('delbtn');
+    if(b.dataset.armed){clearTimeout(delTimer);delete db.pallets[cur];save();b.dataset.armed='';b.textContent='Delete pallet';stopScan();cur=null;render();return}
+    b.dataset.armed='1';b.textContent='Tap again to delete this pallet';
+    delTimer=setTimeout(()=>{b.dataset.armed='';b.textContent='Delete pallet'},3500);
+  },
+  export:()=>{
+    const rows=[['Pallet','Item','Qty']];
+    Object.keys(db.pallets).sort(nat).forEach(p=>Object.entries(db.pallets[p]).forEach(([c,q])=>rows.push([p,c,q])));
+    if(rows.length===1){toast('Nothing to export','Scan some items first.',1);return}
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
+    a.download='pallet_stock_'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a);a.click();a.remove();
+    toast('CSV exported','Current stock saved to your downloads.');
+  }
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.p,b.dataset.c)});
+$('ilist').addEventListener('change',e=>{if(e.target.dataset.c)setQty(e.target.dataset.c,parseInt(e.target.value,10))});
+$('search').addEventListener('input',()=>render());
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')addItem($('code').value)});
+$('newid').addEventListener('keydown',e=>{if(e.key==='Enter')act.create()});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))act.close()});
+$('photo').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const s=new Html5Qrcode('filedec');const t=await s.scanFile(f,false);s.clear();addItem(t)}
+  catch(x){toast('No QR code found','Center the code and try again.',1)}
+  e.target.value='';
+});
+render();
+
+</script>
+</body></html>
