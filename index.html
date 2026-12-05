@@ -92,6 +92,7 @@ button,.round{transition:transform .12s ease,background-color .15s}
 @keyframes bump{40%{transform:scale(1.4);color:var(--acc)}}.step input.bump{animation:bump .26s ease-out}
 @keyframes vfin{from{opacity:0;transform:scale(.96)}}.vf:not([hidden]){animation:vfin .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes hit{from{box-shadow:0 0 0 0 rgba(52,211,153,.9)}to{box-shadow:0 0 0 16px rgba(52,211,153,0)}}.vf.hit{animation:hit .45s ease-out}
+@keyframes hitdup{from{box-shadow:0 0 0 0 rgba(248,113,113,.9)}to{box-shadow:0 0 0 16px rgba(248,113,113,0)}}.vf.dup{animation:hitdup .45s ease-out}
 @keyframes pulse{50%{opacity:.35;transform:scale(.7)}}.pill.stop::before{content:'';width:10px;height:10px;border-radius:50%;background:#F87171;animation:pulse 1.3s ease-in-out infinite}
 @keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes fadeout{to{opacity:0}}@keyframes down{to{transform:translateY(100%)}}
 .modal:not([hidden]){animation:fade .2s}.modal:not([hidden]) .sheet{animation:up .28s cubic-bezier(.2,.9,.3,1)}
@@ -159,7 +160,7 @@ let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,delTimer,okTimer;
 function toast(t,m,err){const e=$('toast');$('tt').textContent=t;$('tm').textContent=m;e.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2800);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
 
 let ac;
-function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.2);o.start();o.stop(ac.currentTime+.21)}catch(e){}}
+function beep(freq=880){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=freq;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.2);o.start();o.stop(ac.currentTime+.21)}catch(e){}}
 function showScanOk(c,dup){
   const el=$('scanok');clearTimeout(okTimer);
   $('okcode').textContent=c;$('okmsg').textContent=dup?'Scan successful · qty +1':'Scan successful · new item';
@@ -190,14 +191,21 @@ function render(flash,bump,isNew){
 
 function addItem(raw,cam){
   const c=(raw||'').trim().toUpperCase();if(!c||cur===null)return;
-  const now=Date.now();if(cam&&c===last.c&&now-last.t<1500)return;last={c,t:now};
-  const it=db.pallets[cur],dup=c in it;it[c]=(it[c]||0)+1;save();render(c,c,!dup);
-  if(cam){const v=$('vf');v.classList.remove('hit');void v.offsetWidth;v.classList.add('hit')}
+  const now=Date.now();if(cam&&c===last.c&&now-last.t<2000)return;last={c,t:now};
+  const it=db.pallets[cur];
+  if(c in it){
+    if(cam){const v=$('vf');v.classList.remove('hit','dup');void v.offsetWidth;v.classList.add('dup');beep(300)}
+    toast('Already scanned',`${c} is already on pallet ${cur}`,1);
+    $('code').value='';
+    return;
+  }
+  it[c]=1;save();render(c,c,true);
   if(cam){
-    beep();showScanOk(c,dup);
-    toast('Scan successful',`${c} · pallet ${cur} · qty ${it[c]}`);
+    const v=$('vf');v.classList.remove('hit','dup');void v.offsetWidth;v.classList.add('hit');
+    beep();showScanOk(c,false);
+    toast('Scan successful',`${c} · pallet ${cur} · qty 1`);
   }else{
-    toast(dup?'Added 1 more':'Item added',`${c} on pallet ${cur}, now ${it[c]}`);
+    toast('Item added',`${c} on pallet ${cur}`);
   }
   $('code').value='';
 }
