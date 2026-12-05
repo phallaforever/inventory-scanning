@@ -1,0 +1,4 @@
+{
+  "framework": null,
+  "build": "echo 'No build step needed'"
+}
