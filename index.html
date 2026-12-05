@@ -52,6 +52,7 @@ section{display:flex;flex-direction:column;gap:14px}
 @keyframes okpop{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
 @keyframes okout{to{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
 .irow{display:flex;align-items:center;gap:8px;min-height:72px;padding:0 8px 0 20px}
+.irow .idx{flex:none;min-width:22px;text-align:right;color:#9AA1AC;font-size:14px;font-weight:800}
 .code{font-size:20px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .step{display:flex;align-items:center;background:#F1F3F5;border-radius:999px;padding:3px}
 .step button{width:40px;height:40px;border-radius:50%;font-size:22px;font-weight:700}
@@ -184,7 +185,7 @@ function render(flash,bump,isNew){
   }else{
     const it=db.pallets[cur]||{},cs=Object.keys(it);
     $('dstat').textContent=`${plural(cs.length,'item')}, ${sum(it)} total qty`;
-    $('ilist').innerHTML=cs.length?cs.map(c=>`<li class="irow${c===flash?' flash':''}${c===flash&&isNew?' new':''}" data-row="${esc(c)}"><b class="code">${esc(c)}</b><div class="step"><button data-a="dec" data-c="${esc(c)}" aria-label="Decrease ${esc(c)}">−</button><input class="${c===bump?'bump':''}" type="number" inputmode="numeric" min="1" value="${it[c]}" data-c="${esc(c)}" aria-label="Quantity of ${esc(c)}"><button data-a="inc" data-c="${esc(c)}" aria-label="Increase ${esc(c)}">+</button></div><button class="x" data-a="del" data-c="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></li>`).join(''):'<li class="empty">Nothing scanned yet. Tap Scan, or type a code.</li>';
+    $('ilist').innerHTML=cs.length?cs.map((c,i)=>`<li class="irow${c===flash?' flash':''}${c===flash&&isNew?' new':''}" data-row="${esc(c)}"><span class="idx">${i+1}</span><b class="code">${esc(c)}</b><div class="step"><button data-a="dec" data-c="${esc(c)}" aria-label="Decrease ${esc(c)}">−</button><input class="${c===bump?'bump':''}" type="number" inputmode="numeric" min="1" value="${it[c]}" data-c="${esc(c)}" aria-label="Quantity of ${esc(c)}"><button data-a="inc" data-c="${esc(c)}" aria-label="Increase ${esc(c)}">+</button></div><button class="x" data-a="del" data-c="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></li>`).join(''):'<li class="empty">Nothing scanned yet. Tap Scan, or type a code.</li>';
     const f=document.querySelector('.flash');if(f)f.scrollIntoView({block:'nearest'});
   }
 }
