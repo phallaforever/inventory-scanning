@@ -53,7 +53,9 @@ section{display:flex;flex-direction:column;gap:14px}
 @keyframes okout{to{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
 .irow{display:flex;align-items:center;gap:8px;min-height:72px;padding:0 8px 0 20px}
 .irow .idx{flex:none;min-width:22px;text-align:right;color:#9AA1AC;font-size:14px;font-weight:800}
-.code{font-size:20px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.code{font-size:20px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts{font-size:12px;line-height:1.2;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step{display:flex;align-items:center;background:#F1F3F5;border-radius:999px;padding:3px}
 .step button{width:40px;height:40px;border-radius:50%;font-size:22px;font-weight:700}
 .step button:active{background:#fff}
@@ -143,6 +145,7 @@ button,.round{transition:transform .12s ease,background-color .15s}
 const KEY='pallettrack_simple_v1';
 let db=null;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.pallets)db={pallets:{'001':{A001:3,A002:4},'002':{A001:5,B100:2,C200:6},'003':{B100:8}}};
+if(!db.times)db.times={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -156,6 +159,7 @@ function tween(el,from,to,ms=500){
 }
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const fmtTs=ts=>{if(!ts)return '';const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,delTimer,okTimer;
 
 function toast(t,m,err){const e=$('toast');$('tt').textContent=t;$('tm').textContent=m;e.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2800);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
@@ -185,7 +189,7 @@ function render(flash,bump,isNew){
   }else{
     const it=db.pallets[cur]||{},cs=Object.keys(it);
     $('dstat').textContent=`${plural(cs.length,'item')}, ${sum(it)} total qty`;
-    $('ilist').innerHTML=cs.length?cs.map((c,i)=>`<li class="irow${c===flash?' flash':''}${c===flash&&isNew?' new':''}" data-row="${esc(c)}"><span class="idx">${i+1}</span><b class="code">${esc(c)}</b><div class="step"><button data-a="dec" data-c="${esc(c)}" aria-label="Decrease ${esc(c)}">−</button><input class="${c===bump?'bump':''}" type="number" inputmode="numeric" min="1" value="${it[c]}" data-c="${esc(c)}" aria-label="Quantity of ${esc(c)}"><button data-a="inc" data-c="${esc(c)}" aria-label="Increase ${esc(c)}">+</button></div><button class="x" data-a="del" data-c="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></li>`).join(''):'<li class="empty">Nothing scanned yet. Tap Scan, or type a code.</li>';
+    $('ilist').innerHTML=cs.length?cs.map((c,i)=>{const ts=db.times[cur]&&db.times[cur][c];return `<li class="irow${c===flash?' flash':''}${c===flash&&isNew?' new':''}" data-row="${esc(c)}"><span class="idx">${i+1}</span><span class="iinfo"><b class="code">${esc(c)}</b>${ts?`<small class="ts">${fmtTs(ts)}</small>`:''}</span><div class="step"><button data-a="dec" data-c="${esc(c)}" aria-label="Decrease ${esc(c)}">−</button><input class="${c===bump?'bump':''}" type="number" inputmode="numeric" min="1" value="${it[c]}" data-c="${esc(c)}" aria-label="Quantity of ${esc(c)}"><button data-a="inc" data-c="${esc(c)}" aria-label="Increase ${esc(c)}">+</button></div><button class="x" data-a="del" data-c="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></li>`}).join(''):'<li class="empty">Nothing scanned yet. Tap Scan, or type a code.</li>';
     const f=document.querySelector('.flash');if(f)f.scrollIntoView({block:'nearest'});
   }
 }
@@ -200,7 +204,9 @@ function addItem(raw,cam){
     $('code').value='';
     return;
   }
-  it[c]=1;save();render(c,c,true);
+  it[c]=1;
+  db.times[cur]=db.times[cur]||{};db.times[cur][c]=now;
+  save();render(c,c,true);
   if(cam){
     const v=$('vf');v.classList.remove('hit','dup');void v.offsetWidth;v.classList.add('hit');
     beep();showScanOk(c,false);
@@ -234,7 +240,7 @@ const act={
   dec:(p,c)=>setQty(c,db.pallets[cur][c]-1),
   del:(p,c)=>{
     const r=[...document.querySelectorAll('.irow')].find(x=>x.dataset.row===c);
-    const go=()=>{delete db.pallets[cur][c];save();render()};
+    const go=()=>{delete db.pallets[cur][c];if(db.times[cur])delete db.times[cur][c];save();render()};
     if(r&&!RM){r.classList.add('out');setTimeout(go,180)}else go();
   },
   new:()=>{
@@ -254,13 +260,13 @@ const act={
   },
   delete:async()=>{
     const b=$('delbtn');
-    if(b.dataset.armed){clearTimeout(delTimer);delete db.pallets[cur];save();b.dataset.armed='';b.textContent='Delete pallet';stopScan();cur=null;render();return}
+    if(b.dataset.armed){clearTimeout(delTimer);delete db.pallets[cur];if(db.times)delete db.times[cur];save();b.dataset.armed='';b.textContent='Delete pallet';stopScan();cur=null;render();return}
     b.dataset.armed='1';b.textContent='Tap again to delete this pallet';
     delTimer=setTimeout(()=>{b.dataset.armed='';b.textContent='Delete pallet'},3500);
   },
   export:()=>{
-    const rows=[['Pallet','Item','Qty']];
-    Object.keys(db.pallets).sort(nat).forEach(p=>Object.entries(db.pallets[p]).forEach(([c,q])=>rows.push([p,c,q])));
+    const rows=[['Pallet','Item','Qty','Scanned At']];
+    Object.keys(db.pallets).sort(nat).forEach(p=>Object.entries(db.pallets[p]).forEach(([c,q])=>rows.push([p,c,q,fmtTs(db.times[p]&&db.times[p][c])])));
     if(rows.length===1){toast('Nothing to export','Scan some items first.',1);return}
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
