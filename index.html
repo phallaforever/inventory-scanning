@@ -37,6 +37,9 @@ section{display:flex;flex-direction:column;gap:14px}
 .search svg{width:20px;height:20px;flex:none}
 .search input,.add input{flex:1;border:0;background:none;height:100%}
 .search input:focus,.add input:focus{outline:none}
+.search .clr{width:28px;height:28px;border-radius:50%;background:#EDEFF2;color:#6B7280;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none;line-height:1}
+.search .clr:active{background:#E1E4E9}
+#search::-webkit-search-cancel-button,#search::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
 .list{background:#fff;border-radius:22px;box-shadow:var(--sh);overflow:hidden;list-style:none;margin:0;padding:0}
 .prow{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:0 16px 0 20px;text-align:left}
 .prow+.prow,.irow+.irow{box-shadow:inset 0 1px 0 var(--line)}
@@ -44,9 +47,26 @@ section{display:flex;flex-direction:column;gap:14px}
 .prow b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
 .prow .qty{text-align:right}.prow .qty small{display:block}
 .prow i{font-style:normal;font-size:22px;color:#B6BCC6}
+.searchwrap{position:relative}
+.ilist{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:25;display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(16,24,40,.18);max-height:min(60vh,480px);max-height:min(60dvh,480px);overflow-y:auto;overscroll-behavior:contain;padding:6px}
+.ilist[hidden]{display:none}
+.sh{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:6px 8px 4px}
+.ires{padding:10px 8px}
+.ires+.ires{box-shadow:inset 0 1px 0 var(--line)}
+.ihead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ihead b{font-size:20px;font-weight:800;letter-spacing:-.01em;word-break:break-all}
+.ihead span{font-size:13px;color:var(--mut);font-weight:600;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{display:flex;align-items:center;gap:8px;background:#F2F6F4;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+.chips button b{background:var(--acc);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:800}
+.chips button:active{background:#E4ECE8}
 .empty{color:var(--mut);text-align:center;padding:28px 16px;font-size:15px;list-style:none}
-.add{display:flex;align-items:center;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:0 6px 0 18px;height:56px}
+.add{display:flex;align-items:center;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:0 6px 0 18px;height:56px;position:relative}
 .add button{height:44px;padding:0 16px;border-radius:12px;color:var(--acc);font-weight:800}
+#addmsg{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:65;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 12px 28px rgba(17,24,39,.3);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.25);pointer-events:none;display:flex;gap:10px;align-items:center}
+#addmsg::before{content:'';width:9px;height:9px;border-radius:50%;background:#34D399;flex:none}
+#addmsg.show{opacity:1;transform:none}#addmsg.err::before{background:#F87171}
+#addmsg b{display:block;font-weight:700}#addmsg span{font-size:13px;color:#B7C0CC}
 .vf{position:relative;aspect-ratio:1;background:#0A0F14;border-radius:22px;overflow:hidden}
 #reader{position:absolute!important;inset:0;border:0!important}#reader video{width:100%!important;height:100%!important;object-fit:cover}
 #scanok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:rgba(15,123,95,.96);color:#fff;border-radius:20px;padding:16px 24px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 12px 32px rgba(0,0,0,.4);pointer-events:none;text-align:center;max-width:86%}
@@ -144,7 +164,10 @@ button,.round{transition:transform .12s ease,background-color .15s}
 <main>
 <section id="home">
   <div id="tiles" class="sum"></div>
-  <label class="search"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="search" type="search" placeholder="Search pallet or item" aria-label="Search pallets or items"></label>
+  <div class="searchwrap">
+  <label class="search"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="search" type="search" placeholder="Search pallet or item" aria-label="Search pallets or items"><button id="searchclear" class="clr" type="button" data-a="clearSearch" aria-label="Clear search" hidden>✕</button></label>
+  <div id="isearch" class="ilist" hidden></div>
+  </div>
   <div id="plist" class="list"></div>
 </section>
 
@@ -152,7 +175,7 @@ button,.round{transition:transform .12s ease,background-color .15s}
   <p id="dstat" style="color:var(--mut);font-weight:600;margin-top:-4px"></p>
   <div id="vf" class="vf" hidden><div id="reader"></div><div id="scanok" role="status" hidden><svg fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6"/></svg><b id="okcode"></b><small id="okmsg">Scan successful</small></div></div>
   <div id="filedec" hidden></div>
-  <div class="add"><input id="code" type="text" autocapitalize="characters" autocomplete="off" placeholder="Type or scan an item code" aria-label="Item code"><button data-a="add">Add</button></div>
+  <div class="add"><input id="code" type="text" autocapitalize="characters" autocomplete="off" placeholder="Type or scan an item code" aria-label="Item code"><button data-a="add">Add</button><div id="addmsg" role="status"><div><b id="amt"></b><span id="ams"></span></div></div></div>
   <ul id="ilist" class="list"></ul>
   <button id="delbtn" class="link" data-a="delete">Delete pallet</button>
 </section>
@@ -230,11 +253,13 @@ function tween(el,from,to,ms=500){
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const fmtTs=ts=>{if(!ts)return '';const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
-let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,delTimer,okTimer,scanSeq=0,lastVf={w:0,h:0},resizeTimer,restarting=false;
+let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,at,delTimer,okTimer,scanSeq=0,lastVf={w:0,h:0},resizeTimer,restarting=false,searchTimer,lastIH='',lastPH='';
 
 function toast(t,m,err){const e=$('toast');$('tt').textContent=t;$('tm').textContent=m;e.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2800);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
+function addToast(t,m,err){const e=$('addmsg');$('amt').textContent=t;$('ams').textContent=m;e.className='show'+(err?' err':'');clearTimeout(at);at=setTimeout(()=>e.className='',2400);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
 
 let ac;
+function primeAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.01)}catch(e){}}
 function beep(freq=880){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=freq;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.2);o.start();o.stop(ac.currentTime+.21)}catch(e){}}
 function showScanOk(c,dup){
   const el=$('scanok');clearTimeout(okTimer);
@@ -243,19 +268,34 @@ function showScanOk(c,dup){
   okTimer=setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('show','out')},300)},1500);
 }
 
+function syncClear(){$('searchclear').hidden=!$('search').value}
+function paintResults(){
+  syncClear();
+  const ids=Object.keys(db.pallets).sort(nat),q=$('search').value.trim().toUpperCase();
+  const vis=ids.filter(p=>!q||p.includes(q)||Object.keys(db.pallets[p]).some(c=>c.includes(q)));
+  const hits={};if(q)for(const p of ids)for(const c in db.pallets[p])if(c.includes(q))(hits[c]=hits[c]||[]).push(p);
+  const hc=Object.keys(hits).sort(nat);
+  const ih=hc.length?'<p class="sh">Items</p>'+hc.map(c=>{
+    const ps=hits[c].sort(nat),tot=ps.reduce((a,p)=>a+db.pallets[p][c],0);
+    return `<div class="ires"><div class="ihead"><b>${esc(c)}</b><span>total ${tot}</span></div><div class="chips">${ps.map(p=>`<button data-a="open" data-p="${esc(p)}">Pallet ${esc(p)}<b>${db.pallets[p][c]}</b></button>`).join('')}</div></div>`;
+  }).join(''):'';
+  const is=$('isearch');is.hidden=!hc.length;if(ih!==lastIH){is.innerHTML=ih;lastIH=ih}
+  const ph=vis.length?vis.map(p=>`<button class="prow" data-a="open" data-p="${esc(p)}"><span class="grow"><b>${esc(p)}</b><small>${plural(Object.keys(db.pallets[p]).length,'item')}</small></span><span class="qty"><b>${sum(db.pallets[p])}</b><small>total qty</small></span><i>›</i></button>`).join(''):`<p class="empty">${ids.length?'No pallets or items match your search.':'No pallets yet. Tap New pallet.'}</p>`;
+  const pl=$('plist');pl.hidden=!!hc.length;if(ph!==lastPH){pl.innerHTML=ph;lastPH=ph}
+}
+
 function render(flash,bump,isNew){
   const home=cur===null,changed=home!==wasHome;wasHome=home;
   $('home').hidden=!home;$('detail').hidden=home;$('back').hidden=home;$('bar-home').hidden=!home;$('bar-detail').hidden=home;
   $('title').textContent=home?'Pallets':'Pallet '+cur;
   if(changed){for(const [el,cl] of [[$(home?'home':'detail'),home?'to-l':'to-r'],[$('title'),'tin']]){el.classList.remove('to-r','to-l','tin');void el.offsetWidth;el.classList.add(cl)}window.scrollTo(0,0)}
   if(home){
-    const ids=Object.keys(db.pallets).sort(nat),q=$('search').value.trim().toUpperCase(),codes=new Set();let tot=0;
+    const ids=Object.keys(db.pallets).sort(nat),codes=new Set();let tot=0;
     ids.forEach(p=>{for(const c in db.pallets[p]){codes.add(c);tot+=db.pallets[p][c]}});
     $('tiles').innerHTML=[['Pallets',ids.length],['Items',codes.size],['Total qty',tot]].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
     const vals=[ids.length,codes.size,tot];
     $('tiles').querySelectorAll('b').forEach((b,i)=>tween(b,prevT[i]===undefined?0:prevT[i],vals[i]));prevT=vals;
-    const vis=ids.filter(p=>!q||p.includes(q)||Object.keys(db.pallets[p]).some(c=>c.includes(q)));
-    $('plist').innerHTML=vis.length?vis.map(p=>`<button class="prow" data-a="open" data-p="${esc(p)}"><span class="grow"><b>${esc(p)}</b><small>${plural(Object.keys(db.pallets[p]).length,'item')}</small></span><span class="qty"><b>${sum(db.pallets[p])}</b><small>total qty</small></span><i>›</i></button>`).join(''):`<p class="empty">${ids.length?'No pallets match your search.':'No pallets yet. Tap New pallet.'}</p>`;
+    paintResults();
   }else{
     const it=db.pallets[cur]||{},cs=Object.keys(it);
     $('dstat').textContent=`${plural(cs.length,'item')}, ${sum(it)} total qty`;
@@ -270,23 +310,27 @@ function addItem(raw,cam){
   const it=db.pallets[cur];
   if(c in it){
     if(cam){const v=$('vf');v.classList.remove('hit','dup');void v.offsetWidth;v.classList.add('dup');beep(300)}
-    toast('Already scanned',`${c} is already on pallet ${cur}`,1);
+    else addToast('Already scanned',`${c} is already on pallet ${cur}`,1);
     $('code').value='';
     return;
   }
   it[c]=1;
   db.times[cur]=db.times[cur]||{};db.times[cur][c]=now;
-  save();render(c,c,true);
+  if(!save()){
+    delete it[c];if(db.times[cur])delete db.times[cur][c];
+    toast('Storage full','Could not save — the item was not added.',1);
+    return;
+  }
+  render(c,c,true);
   if(cam){
     const v=$('vf');v.classList.remove('hit','dup');void v.offsetWidth;v.classList.add('hit');
     beep();showScanOk(c,false);
-    toast('Scan successful',`${c} · pallet ${cur} · qty 1`);
   }else{
-    toast('Item added',`${c} on pallet ${cur}`);
+    addToast('Item added',`${c} on pallet ${cur}`);
   }
   $('code').value='';
 }
-function setQty(c,n){db.pallets[cur][c]=Math.max(1,n||1);save();render(null,c)}
+function setQty(c,n){const old=db.pallets[cur][c];db.pallets[cur][c]=Math.max(1,n||1);if(!save()){db.pallets[cur][c]=old;toast('Storage full','Quantity change was not saved.',1);render(null,c);return}render(null,c)}
 
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function cameraHint(e){
@@ -298,6 +342,7 @@ function cameraHint(e){
   return 'Allow camera access (needs HTTPS), use Photo, or type the code.';
 }
 async function startScan(){
+  primeAudio();
   const seq=++scanSeq;
   $('vf').hidden=false;
   const qrbox=(w,h)=>{const s=Math.floor(Math.min(w,h)*.8);return{width:s,height:s}};
@@ -440,11 +485,17 @@ const act={
   back:()=>{const st=stopScan();cur=null;render();return st},
   scan:()=>scanning?stopScan():startScan(),
   add:()=>addItem($('code').value),
+  clearSearch:()=>{const s=$('search');s.value='';syncClear();clearTimeout(searchTimer);paintResults();s.focus()},
   inc:(p,c)=>setQty(c,db.pallets[cur][c]+1),
   dec:(p,c)=>setQty(c,db.pallets[cur][c]-1),
   del:(p,c)=>{
     const r=[...document.querySelectorAll('.irow')].find(x=>x.dataset.row===c);
-    const go=()=>{delete db.pallets[cur][c];if(db.times[cur])delete db.times[cur][c];save();render()};
+    const go=()=>{
+      const q=db.pallets[cur][c],ts=db.times[cur]?db.times[cur][c]:undefined;
+      delete db.pallets[cur][c];if(db.times[cur])delete db.times[cur][c];
+      if(!save()){db.pallets[cur][c]=q;if(ts!==undefined){db.times[cur]=db.times[cur]||{};db.times[cur][c]=ts}toast('Storage full','The item was not removed.',1);render();return}
+      render();
+    };
     if(r&&!RM){r.classList.add('out');setTimeout(go,180)}else go();
   },
   new:()=>{
@@ -459,12 +510,18 @@ const act={
   create:()=>{
     const id=$('newid').value.trim().toUpperCase();
     if(!id){toast('Enter a pallet number','For example 006 or RACK-A1.',1);return}
-    if(!db.pallets[id]){db.pallets[id]={};save()}
+    if(!db.pallets[id]){db.pallets[id]={};if(!save()){delete db.pallets[id];toast('Storage full','Could not create the pallet.',1);return}}
     $('modal').hidden=true;cur=id;render();
   },
   delete:async()=>{
     const b=$('delbtn');
-    if(b.dataset.armed){clearTimeout(delTimer);delete db.pallets[cur];if(db.times)delete db.times[cur];save();b.dataset.armed='';b.textContent='Delete pallet';stopScan();cur=null;render();return}
+    if(b.dataset.armed){
+      clearTimeout(delTimer);
+      const p=db.pallets[cur],t=db.times&&db.times[cur];
+      delete db.pallets[cur];if(db.times)delete db.times[cur];
+      if(!save()){db.pallets[cur]=p;if(t!==undefined){db.times=db.times||{};db.times[cur]=t}b.dataset.armed='';b.textContent='Delete pallet';toast('Storage full','The pallet was not deleted.',1);return}
+      b.dataset.armed='';b.textContent='Delete pallet';stopScan();cur=null;render();return
+    }
     b.dataset.armed='1';b.textContent='Tap again to delete this pallet';
     delTimer=setTimeout(()=>{b.dataset.armed='';b.textContent='Delete pallet'},3500);
   },
@@ -525,10 +582,11 @@ const act={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.p,b.dataset.c)});
 $('ilist').addEventListener('change',e=>{if(e.target.dataset.c)setQty(e.target.dataset.c,parseInt(e.target.value,10))});
-$('search').addEventListener('input',()=>render());
+$('search').addEventListener('input',()=>{syncClear();clearTimeout(searchTimer);searchTimer=setTimeout(paintResults,100)});
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')addItem($('code').value)});
 $('newid').addEventListener('keydown',e=>{if(e.key==='Enter')act.create()});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))act.close()});
+$('photo').addEventListener('click',primeAudio);
 $('photo').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const s=new Html5Qrcode('filedec',{formatsToSupport:FORMATS});const t=await s.scanFile(f,false);s.clear();addItem(t,true)}
