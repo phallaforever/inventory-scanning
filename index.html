@@ -42,7 +42,7 @@ section{display:flex;flex-direction:column;gap:14px}
 .add{display:flex;align-items:center;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:0 6px 0 18px;height:56px}
 .add button{height:44px;padding:0 16px;border-radius:12px;color:var(--acc);font-weight:800}
 .vf{position:relative;aspect-ratio:4/3;background:#0A0F14;border-radius:22px;overflow:hidden}
-#reader{position:absolute;inset:0;border:0!important}#reader video{width:100%!important;height:100%!important;object-fit:cover}
+#reader{position:absolute!important;inset:0;border:0!important}#reader video{width:100%!important;height:100%!important;object-fit:cover}
 #scanok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:rgba(15,123,95,.96);color:#fff;border-radius:20px;padding:16px 24px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 12px 32px rgba(0,0,0,.4);pointer-events:none;text-align:center;max-width:86%}
 #scanok svg{width:36px;height:36px}
 #scanok b{font-size:20px;font-weight:800;letter-spacing:.02em;word-break:break-all}
@@ -100,13 +100,38 @@ button,.round{transition:transform .12s ease,background-color .15s}
 @keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes fadeout{to{opacity:0}}@keyframes down{to{transform:translateY(100%)}}
 .modal:not([hidden]){animation:fade .2s}.modal:not([hidden]) .sheet{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .modal.closing{animation:fadeout .16s forwards}.modal.closing .sheet{animation:down .16s ease-in forwards}
+.dlist{background:#F7F8FA;border-radius:18px;overflow:hidden}
+.drow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px;text-align:left}
+.drow+.drow{box-shadow:inset 0 1px 0 var(--line)}
+.drow:active{background:#EEF1F4}
+.dico{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;flex:none}
+.dico svg{width:20px;height:20px}
+.drow b{display:block;font-size:16px;font-weight:800}
+.drow small{display:block}
+.chev{font-style:normal;color:#B6BCC6;font-size:22px;line-height:1;padding-right:4px}
+.fname{font-size:14px;color:var(--mut);font-weight:600;line-height:1.35;word-break:break-all}
+.hint{font-size:12px;color:var(--mut);text-align:center}
+.statsm{display:grid;grid-template-columns:repeat(3,1fr);background:#F7F8FA;border-radius:18px;padding:14px 0;text-align:center}
+.statsm>div+div{border-left:1px solid var(--line)}
+.statsm b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.statsm small{font-size:12px}
+.btn.armed{background:#FEE2E2;color:#B42318}
+#datamodal .sheet,#pvmodal .sheet{max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:380px){
+.irow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"idx info x" ". step step";column-gap:8px;row-gap:2px;padding:8px 8px 8px 14px;align-items:center}
+.irow .idx{grid-area:idx;align-self:start;padding-top:5px}
+.iinfo{grid-area:info}
+.irow .step{grid-area:step;justify-self:end;margin-top:2px}
+.irow .x{grid-area:x;align-self:start}
+.irow.out{animation:none}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <header><div class="in">
   <button id="back" class="ib" data-a="back" aria-label="Back to pallets" hidden><svg fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <h1 id="title">Pallets</h1>
-  <button class="ib" data-a="export" aria-label="Export CSV"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg></button>
+  <button class="ib" data-a="data" aria-label="Data and backup"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></button>
 </div></header>
 <div id="toast" role="status"><div><b id="tt"></b><span id="tm"></span></div></div>
 
@@ -140,16 +165,53 @@ button,.round{transition:transform .12s ease,background-color .15s}
   <button class="btn alt" data-a="close">Cancel</button>
 </div></div>
 
+<div id="datamodal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="datatitle">
+  <h2 id="datatitle">Data</h2>
+  <div class="dlist">
+    <button class="drow" data-a="csv"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg></span><span class="grow"><b>Export CSV</b><small>Pallet, item, qty, time</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button class="drow" data-a="backup"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></span><span class="grow"><b>Back up JSON</b><small>Full data backup</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button class="drow" data-a="pickFile"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 8l5-5 5 5M12 3v12"/></svg></span><span class="grow"><b>Restore or import</b><small>JSON or CSV file</small></span><i class="chev" aria-hidden="true">›</i></button>
+  </div>
+  <button class="btn alt" data-a="dataClose">Cancel</button>
+</div></div>
+<input type="file" id="impfile" accept=".json,.csv,application/json,text/csv" hidden>
+
+<div id="pvmodal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pvtitle">
+  <h2 id="pvtitle">Restore backup</h2>
+  <p id="pvfile" class="fname">backup.json</p>
+  <div class="statsm"><div><b id="pvp">0</b><small>pallets</small></div><div><b id="pvi">0</b><small>items</small></div><div><b id="pvu">0</b><small>total qty</small></div></div>
+  <p id="pvhint" class="hint">Preview only — nothing is applied yet.</p>
+  <button class="btn" style="background:var(--acc)" data-a="merge">Merge into current data</button>
+  <button class="btn alt" data-a="replace">Replace all data</button>
+  <button class="btn alt" data-a="pvClose">Cancel</button>
+</div></div>
+
 <script>
 
 const KEY='pallettrack_simple_v1';
 let db=null;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.pallets)db={pallets:{'001':{A001:3,A002:4},'002':{A001:5,B100:2,C200:6},'003':{B100:8}}};
 if(!db.times)db.times={};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+const stamp=()=>new Date().toISOString().slice(0,10);
+const norm=v=>String(v==null?'':v).trim().toUpperCase();
+const qty=v=>{const s=String(v==null?'':v).trim();if(!/^\d+$/.test(s))return null;const n=Number(s);return Number.isSafeInteger(n)&&n>=1?n:null};
+const badKey=k=>['__PROTO__','PROTOTYPE','CONSTRUCTOR'].includes(String(k).toUpperCase());
+const okKey=k=>!!k&&!badKey(k);
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const csvCell=v=>{const s=String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const tsParse=v=>{
+  if(typeof v==='number'&&Number.isFinite(v)&&v>0)return v;
+  const s=String(v==null?'':v).trim();if(!s)return null;
+  if(/^\d{10,}$/.test(s)){const n=Number(s);if(Number.isSafeInteger(n))return n}
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if(m){const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)),t=d.getTime();if(Number.isFinite(t))return t}
+  const t=Date.parse(s);return Number.isFinite(t)&&t>0?t:null;
+};
+function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let prevT=[],wasHome=true,modalTimer;
 function tween(el,from,to,ms=500){
@@ -160,7 +222,7 @@ function tween(el,from,to,ms=500){
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const fmtTs=ts=>{if(!ts)return '';const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
-let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,delTimer,okTimer;
+let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,delTimer,okTimer,scanSeq=0,lastVf={w:0,h:0},resizeTimer,restarting=false;
 
 function toast(t,m,err){const e=$('toast');$('tt').textContent=t;$('tm').textContent=m;e.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2800);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
 
@@ -219,16 +281,119 @@ function addItem(raw,cam){
 function setQty(c,n){db.pallets[cur][c]=Math.max(1,n||1);save();render(null,c)}
 
 async function startScan(){
+  const seq=++scanSeq;
   $('vf').hidden=false;
   try{
-    qr=new Html5Qrcode('reader');
-    await qr.start({facingMode:'environment'},{fps:10,aspectRatio:1.3333,qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*.7);return{width:s,height:s}}},t=>addItem(t,true),()=>{});
-    scanning=true;$('scanbtn').textContent='Done scanning';$('scanbtn').classList.add('stop');
-  }catch(e){$('vf').hidden=true;toast('Camera unavailable','Allow camera access (needs HTTPS), use Photo, or type the code.',1)}
+    const inst=new Html5Qrcode('reader');
+    await inst.start({facingMode:'environment'},{fps:10,aspectRatio:1.3333,qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*.7);return{width:s,height:s}}},t=>addItem(t,true),()=>{});
+    if(seq!==scanSeq){try{await inst.stop();inst.clear()}catch(e){}return}
+    qr=inst;lastVf={w:$('vf').clientWidth,h:$('vf').clientHeight};scanning=true;
+    $('scanbtn').textContent='Done scanning';$('scanbtn').classList.add('stop');
+  }catch(e){
+    if(seq!==scanSeq)return;
+    scanning=false;$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
+    toast('Camera unavailable','Allow camera access (needs HTTPS), use Photo, or type the code.',1);
+  }
 }
 async function stopScan(){
-  if(qr&&scanning){try{await qr.stop();qr.clear()}catch(e){}}
+  ++scanSeq;clearTimeout(resizeTimer);restarting=false;
+  const inst=qr;qr=null;
+  if(inst&&scanning){try{await inst.stop();inst.clear()}catch(e){}}
   scanning=false;$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
+}
+async function restartScan(){
+  if(restarting||!scanning)return;
+  restarting=true;
+  try{
+    const inst=qr;qr=null;
+    if(inst){try{await inst.stop();inst.clear()}catch(e){}}
+    if(!scanning)return;
+    await startScan();
+  }finally{restarting=false}
+}
+function watchVf(){
+  if(!scanning||restarting)return;
+  const el=$('vf'),w=el.clientWidth,h=el.clientHeight;
+  if(!w||!h||(Math.abs(w-lastVf.w)<2&&Math.abs(h-lastVf.h)<2))return;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{if(scanning&&!restarting)restartScan()},250);
+}
+
+const sheetTimers={};
+function openSheet(id){const m=$(id);clearTimeout(sheetTimers[id]);m.classList.remove('closing');m.hidden=false}
+function closeSheet(id){const m=$(id);m.classList.add('closing');clearTimeout(sheetTimers[id]);sheetTimers[id]=setTimeout(()=>{m.hidden=true;m.classList.remove('closing')},160)}
+let replaceArmed=false,replaceTimer,pending=null;
+function resetReplace(){clearTimeout(replaceTimer);replaceArmed=false;const b=document.querySelector('[data-a="replace"]');if(b){b.classList.remove('armed');b.textContent='Replace all data'}}
+
+function csvParse(text){
+  const rows=[];let row=[],cell='',q=false;
+  const s=String(text).replace(/^\uFEFF/,'');
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(q){
+      if(ch==='"'){if(s[i+1]==='"'){cell+='"';i++}else q=false}
+      else cell+=ch;
+    }else if(ch==='"')q=true;
+    else if(ch===','){row.push(cell);cell=''}
+    else if(ch==='\n'||ch==='\r'){
+      if(ch==='\r'&&s[i+1]==='\n')i++;
+      row.push(cell);rows.push(row);row=[];cell='';
+    }else cell+=ch;
+  }
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(c=>c.trim()!==''));
+}
+function csvImport(text){
+  const rows=csvParse(text);
+  if(!rows.length)throw new Error('The file is empty.');
+  const head=rows[0].map(x=>x.trim().toLowerCase());
+  const find=names=>head.findIndex(h=>names.includes(h));
+  let pi=find(['pallet','pallet id','palletid']),ci=find(['item','code','item code','itemcode']),qi=find(['qty','quantity','count']),ti=find(['scanned at','scanned','timestamp','time','date']);
+  let start=1;
+  if(pi<0||ci<0||qi<0){pi=0;ci=1;qi=2;ti=-1;start=0}
+  const pallets={},times={};let skipped=0,items=0,units=0;
+  for(let i=start;i<rows.length;i++){
+    const r=rows[i],p=norm(r[pi]),c=norm(r[ci]),n=qty(r[qi]);
+    if(!okKey(p)||!okKey(c)||n===null){skipped++;continue}
+    if(!own(pallets,p))pallets[p]={};
+    if(own(pallets[p],c))pallets[p][c]+=n;else{pallets[p][c]=n;items++}
+    units+=n;
+    if(ti>=0){
+      const ts=tsParse(r[ti]);
+      if(ts){if(!own(times,p))times[p]={};const prev=times[p][c];if(!prev||ts<prev)times[p][c]=ts}
+    }
+  }
+  if(!Object.keys(pallets).length)throw new Error('No valid pallet rows found.');
+  return{pallets,times,stats:{pallets:Object.keys(pallets).length,items,units},skipped};
+}
+function jsonImport(text){
+  let raw;
+  try{raw=JSON.parse(String(text).replace(/^\uFEFF/,''))}catch(e){throw new Error('That JSON file could not be parsed.')}
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('No pallet data found.');
+  if(raw.format!==undefined&&raw.format!=='pallettrack-backup')throw new Error('This is not a PalletTrack backup.');
+  if(raw.version!==undefined&&raw.version>1)throw new Error('This backup needs a newer app version.');
+  const src=raw.pallets;
+  if(!src||typeof src!=='object'||Array.isArray(src))throw new Error('No pallet data found.');
+  const tsSrc=raw.times&&typeof raw.times==='object'&&!Array.isArray(raw.times)?raw.times:null;
+  const pallets={},times={};let skipped=0,items=0,units=0;
+  for(const pk of Object.keys(src)){
+    const p=norm(pk),it=src[pk];
+    if(!okKey(p)||!it||typeof it!=='object'||Array.isArray(it)){skipped++;continue}
+    if(!own(pallets,p))pallets[p]={};
+    const pt=tsSrc&&tsSrc[pk]&&typeof tsSrc[pk]==='object'&&!Array.isArray(tsSrc[pk])?tsSrc[pk]:null;
+    for(const ck of Object.keys(it)){
+      const c=norm(ck),n=qty(it[ck]);
+      if(!okKey(c)||n===null){skipped++;continue}
+      if(own(pallets[p],c))pallets[p][c]+=n;else{pallets[p][c]=n;items++}
+      units+=n;
+      if(pt){
+        const ts=tsParse(pt[ck]);
+        if(ts){if(!own(times,p))times[p]={};const prev=times[p][c];if(!prev||ts<prev)times[p][c]=ts}
+      }
+    }
+  }
+  if(!Object.keys(pallets).length)throw new Error('No valid pallet data found.');
+  return{pallets,times,stats:{pallets:Object.keys(pallets).length,items,units},skipped};
 }
 
 const act={
@@ -268,12 +433,56 @@ const act={
     const rows=[['Pallet','Item','Qty','Scanned At']];
     Object.keys(db.pallets).sort(nat).forEach(p=>Object.entries(db.pallets[p]).forEach(([c,q])=>rows.push([p,c,q,fmtTs(db.times[p]&&db.times[p][c])])));
     if(rows.length===1){toast('Nothing to export','Scan some items first.',1);return}
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
-    a.download='pallet_stock_'+new Date().toISOString().slice(0,10)+'.csv';
-    document.body.appendChild(a);a.click();a.remove();
+    download('pallet_stock_'+stamp()+'.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
     toast('CSV exported','Current stock saved to your downloads.');
-  }
+  },
+  data:()=>openSheet('datamodal'),
+  dataClose:()=>closeSheet('datamodal'),
+  csv:()=>{closeSheet('datamodal');act.export()},
+  backup:()=>{
+    closeSheet('datamodal');
+    download('pallettrack_backup_'+stamp()+'.json',JSON.stringify({format:'pallettrack-backup',version:1,exportedAt:new Date().toISOString(),pallets:db.pallets,times:db.times},null,2),'application/json');
+    toast('Backup saved','Full JSON backup downloaded.');
+  },
+  pickFile:()=>$('impfile').click(),
+  merge:()=>{
+    if(!pending)return;
+    resetReplace();
+    const prev=JSON.parse(JSON.stringify(db));
+    for(const p of Object.keys(pending.pallets)){
+      if(!own(db.pallets,p))db.pallets[p]={};
+      for(const c of Object.keys(pending.pallets[p]))db.pallets[p][c]=(db.pallets[p][c]||0)+pending.pallets[p][c];
+    }
+    for(const p of Object.keys(pending.times||{})){
+      if(!own(pending.pallets,p))continue;
+      for(const c of Object.keys(pending.times[p])){
+        if(!own(pending.pallets[p],c))continue;
+        if(!own(db.times,p))db.times[p]={};
+        if(!own(db.times[p],c))db.times[p][c]=pending.times[p][c];
+      }
+    }
+    if(!save()){db=prev;toast('Could not save','Storage is full — nothing was changed.',1);return}
+    const s=pending.stats;pending=null;
+    closeSheet('pvmodal');render();
+    toast('Data merged',`${plural(s.pallets,'pallet')} · ${plural(s.items,'item')} · ${s.units} total qty`);
+  },
+  replace:()=>{
+    if(!pending)return;
+    const b=document.querySelector('[data-a="replace"]');
+    if(!replaceArmed){
+      replaceArmed=true;b.classList.add('armed');b.textContent='Tap again to replace everything';
+      replaceTimer=setTimeout(resetReplace,3500);return;
+    }
+    clearTimeout(replaceTimer);resetReplace();
+    const prev=db;
+    db={pallets:pending.pallets,times:pending.times||{}};
+    if(!save()){db=prev;toast('Could not save','Storage is full — nothing was changed.',1);return}
+    const s=pending.stats;pending=null;
+    if(cur!==null&&!db.pallets[cur]){cur=null;stopScan()}
+    closeSheet('pvmodal');render();
+    toast('Data replaced',`${plural(s.pallets,'pallet')} · ${plural(s.items,'item')} · ${s.units} total qty`);
+  },
+  pvClose:()=>{pending=null;resetReplace();closeSheet('pvmodal')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.p,b.dataset.c)});
 $('ilist').addEventListener('change',e=>{if(e.target.dataset.c)setQty(e.target.dataset.c,parseInt(e.target.value,10))});
@@ -287,6 +496,29 @@ $('photo').addEventListener('change',async e=>{
   catch(x){toast('No QR code found','Center the code and try again.',1)}
   e.target.value='';
 });
+$('impfile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f)return;
+  const d=$('datamodal');clearTimeout(sheetTimers['datamodal']);d.classList.remove('closing');d.hidden=true;
+  const fail=m=>{toast('Import failed',m,1);openSheet('datamodal')};
+  if(f.size>5*1024*1024){fail('Keep files under 5 MB.');return}
+  try{
+    const text=await f.text();
+    const kind=/\.csv$/i.test(f.name)?'csv':/\.json$/i.test(f.name)?'json':(/^\s*[{[]/.test(text)?'json':'csv');
+    const res=kind==='csv'?csvImport(text):jsonImport(text);
+    pending=res;
+    $('pvtitle').textContent=kind==='csv'?'Import CSV':'Restore backup';
+    $('pvfile').textContent=f.name;
+    $('pvp').textContent=res.stats.pallets;$('pvi').textContent=res.stats.items;$('pvu').textContent=res.stats.units;
+    $('pvhint').textContent='Preview only — nothing is applied yet.'+(res.skipped?` ${res.skipped} ${kind==='csv'?(res.skipped===1?'row':'rows'):(res.skipped===1?'entry':'entries')} skipped.`:'');
+    resetReplace();openSheet('pvmodal');
+  }catch(x){fail(x&&x.message?x.message:'Try another file.')}
+});
+$('datamodal').addEventListener('click',e=>{if(e.target===$('datamodal'))act.dataClose()});
+$('pvmodal').addEventListener('click',e=>{if(e.target===$('pvmodal'))act.pvClose()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pvmodal').hidden)act.pvClose();else if(!$('datamodal').hidden)act.dataClose()});
+addEventListener('resize',watchVf);
+addEventListener('orientationchange',watchVf);
 render();
 
 </script>
