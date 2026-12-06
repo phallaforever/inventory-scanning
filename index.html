@@ -6,6 +6,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.16/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.24/dist/index.js"></script>
 <style>
 :root{--bg:#F4F5F7;--ink:#111827;--mut:#6B7280;--line:#ECEEF1;--acc:#0F7B5F;--soft:#E3F4EE;--sh:0 1px 2px rgba(16,24,40,.05);--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -41,7 +43,7 @@ section{display:flex;flex-direction:column;gap:14px}
 .empty{color:var(--mut);text-align:center;padding:28px 16px;font-size:15px;list-style:none}
 .add{display:flex;align-items:center;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:0 6px 0 18px;height:56px}
 .add button{height:44px;padding:0 16px;border-radius:12px;color:var(--acc);font-weight:800}
-.vf{position:relative;aspect-ratio:4/3;background:#0A0F14;border-radius:22px;overflow:hidden}
+.vf{position:relative;aspect-ratio:1;background:#0A0F14;border-radius:22px;overflow:hidden}
 #reader{position:absolute!important;inset:0;border:0!important}#reader video{width:100%!important;height:100%!important;object-fit:cover}
 #scanok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:rgba(15,123,95,.96);color:#fff;border-radius:20px;padding:16px 24px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 12px 32px rgba(0,0,0,.4);pointer-events:none;text-align:center;max-width:86%}
 #scanok svg{width:36px;height:36px}
@@ -189,6 +191,8 @@ button,.round{transition:transform .12s ease,background-color .15s}
 <script>
 
 const KEY='pallettrack_simple_v1';
+const FORMATS=(()=>{try{const F=Html5QrcodeSupportedFormats,a=[F.QR_CODE,F.CODE_128,F.CODE_39,F.CODE_93,F.CODABAR,F.ITF,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E];return a.every(x=>typeof x==='number')?a:null}catch(e){return null}})();
+try{if(!('BarcodeDetector' in window)&&FORMATS&&typeof barcodeDetectorPolyfill!=='undefined'&&barcodeDetectorPolyfill.BarcodeDetectorPolyfill)window.BarcodeDetector=barcodeDetectorPolyfill.BarcodeDetectorPolyfill}catch(e){}
 let db=null;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.pallets)db={pallets:{'001':{A001:3,A002:4},'002':{A001:5,B100:2,C200:6},'003':{B100:8}}};
 if(!db.times)db.times={};
@@ -258,7 +262,7 @@ function render(flash,bump,isNew){
 
 function addItem(raw,cam){
   const c=(raw||'').trim().toUpperCase();if(!c||cur===null)return;
-  const now=Date.now();if(cam&&c===last.c&&now-last.t<2000)return;last={c,t:now};
+  const now=Date.now();if(cam&&c===last.c){const gap=now-last.t;last.t=now;if(gap<3000)return}else last={c,t:now};
   const it=db.pallets[cur];
   if(c in it){
     if(cam){const v=$('vf');v.classList.remove('hit','dup');void v.offsetWidth;v.classList.add('dup');beep(300)}
@@ -280,19 +284,50 @@ function addItem(raw,cam){
 }
 function setQty(c,n){db.pallets[cur][c]=Math.max(1,n||1);save();render(null,c)}
 
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function cameraHint(e){
+  const s=String(e&&e.name?e.name:e&&e.message?e.message:e||'');
+  if(/NotAllowed|Permission|Security/i.test(s))return 'Camera permission is blocked. Allow it for this site in Settings.';
+  if(/NotFound|DevicesNotFound/i.test(s))return 'No camera was found on this device.';
+  if(/NotReadable|TrackStart/i.test(s))return 'The camera is busy in another app. Close it and try again.';
+  if(!window.isSecureContext)return 'Camera needs HTTPS. Open this site over https://.';
+  return 'Allow camera access (needs HTTPS), use Photo, or type the code.';
+}
 async function startScan(){
   const seq=++scanSeq;
   $('vf').hidden=false;
-  try{
-    const inst=new Html5Qrcode('reader');
-    await inst.start({facingMode:'environment'},{fps:10,aspectRatio:1.3333,qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*.7);return{width:s,height:s}}},t=>addItem(t,true),()=>{});
-    if(seq!==scanSeq){try{await inst.stop();inst.clear()}catch(e){}return}
-    qr=inst;lastVf={w:$('vf').clientWidth,h:$('vf').clientHeight};scanning=true;
-    $('scanbtn').textContent='Done scanning';$('scanbtn').classList.add('stop');
-  }catch(e){
-    if(seq!==scanSeq)return;
+  const qrbox=(w,h)=>{const s=Math.floor(Math.min(w,h)*.8);return{width:s,height:s}};
+  const configs=[
+    {fps:10,qrbox,videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}},
+    {fps:10,qrbox}
+  ];
+  let inst=null,lastErr=null;
+  for(const cfg of configs){
+    try{
+      inst=new Html5Qrcode('reader',{formatsToSupport:FORMATS,useBarCodeDetectorIfSupported:true});
+      await inst.start({facingMode:'environment'},cfg,t=>addItem(t,true),()=>{});
+      break;
+    }catch(e){lastErr=e;console.warn('PalletTrack: camera start failed',e);inst=null;if(seq!==scanSeq){$('vf').hidden=true;return}}
+  }
+  if(!inst){
     scanning=false;$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
-    toast('Camera unavailable','Allow camera access (needs HTTPS), use Photo, or type the code.',1);
+    toast('Camera unavailable',cameraHint(lastErr),1);
+    return;
+  }
+  if(seq!==scanSeq){try{await inst.stop();inst.clear()}catch(e){}return}
+  qr=inst;lastVf={w:$('vf').clientWidth,h:$('vf').clientHeight};scanning=true;
+  $('scanbtn').textContent='Done scanning';$('scanbtn').classList.add('stop');
+  if(isIOS()){
+    setTimeout(async()=>{
+      try{
+        if(!scanning||qr!==inst)return;
+        const caps=inst.getRunningTrackCapabilities(),c={};
+        if(caps&&Array.isArray(caps.focusMode)&&caps.focusMode.includes('continuous'))c.focusMode='continuous';
+        const z=caps&&caps.zoom;
+        if(z&&typeof z.max==='number'&&z.max>=1.5)c.advanced=[{zoom:Math.min(2,z.max)}];
+        if(c.focusMode||c.advanced)await inst.applyVideoConstraints(c);
+      }catch(e){}
+    },600);
   }
 }
 async function stopScan(){
@@ -492,7 +527,7 @@ $('newid').addEventListener('keydown',e=>{if(e.key==='Enter')act.create()});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))act.close()});
 $('photo').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const s=new Html5Qrcode('filedec');const t=await s.scanFile(f,false);s.clear();addItem(t,true)}
+  try{const s=new Html5Qrcode('filedec',{formatsToSupport:FORMATS});const t=await s.scanFile(f,false);s.clear();addItem(t,true)}
   catch(x){toast('No QR code found','Center the code and try again.',1)}
   e.target.value='';
 });
