@@ -7,11 +7,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PalletTrack">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.16/dist/index.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.24/dist/index.js"></script>
+<script src="users.config.js"></script>
 <style>
 :root{--bg:#F4F5F7;--ink:#111827;--mut:#6B7280;--line:#ECEEF1;--acc:#0F7B5F;--soft:#E3F4EE;--sh:0 1px 2px rgba(16,24,40,.05);--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -130,6 +136,8 @@ button,.round{transition:transform .12s ease,background-color .15s}
 .drow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px;text-align:left}
 .drow+.drow{box-shadow:inset 0 1px 0 var(--line)}
 .drow:active{background:#EEF1F4}
+.drow.danger .dico{background:#FEE2E2;color:#B42318}
+.drow.armed{background:#FEE2E2}.drow.armed b{color:#B42318}
 .dico{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;flex:none}
 .dico svg{width:20px;height:20px}
 .drow b{display:block;font-size:16px;font-weight:800}
@@ -151,17 +159,95 @@ button,.round{transition:transform .12s ease,background-color .15s}
 .irow .x{grid-area:x;align-self:start}
 .irow.out{animation:none}
 }
+#authscreen{min-height:100vh;padding:calc(18px + var(--sat)) 16px calc(30px + var(--sab));display:flex;justify-content:center}
+.authwrap{width:100%;max-width:520px}
+.a-brand{display:flex;align-items:center;gap:8px;margin:2px 2px 20px}
+.a-brand img{width:30px;height:30px;border-radius:8px}
+.a-brand b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.a-eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.a-hero{padding:0 2px 4px}
+.a-hero h1{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.08}
+.a-sub{color:var(--mut);font-size:15px;line-height:1.45;font-weight:600;margin-top:8px;max-width:44ch}
+.a-panel{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:18px;margin-top:16px}
+.a-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.a-lab{font-size:13px;font-weight:800;color:var(--mut);display:block;margin-bottom:6px}
+.a-inp{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:#F9FAFB;padding:0 14px;font-weight:600}
+.a-inp:focus{outline:none;border-color:var(--acc);background:#fff}
+textarea.a-inp{min-height:88px;padding:12px 14px;resize:vertical;font:inherit;color:var(--ink)}
+.a-formerr{background:#FEF2F2;color:#B42318;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
+.a-note{background:#F7F8FA;color:var(--mut);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.45;margin-bottom:14px}
+.a-note b{color:var(--ink)}
+.a-altlink{font-size:13px;color:var(--mut);font-weight:600;text-align:center;margin-top:14px}
+.a-altlink button{color:var(--acc);font-weight:800;text-decoration:underline}
+.btn.primary{background:var(--acc);color:#fff;box-shadow:0 6px 16px rgba(15,123,95,.22)}
+.btn.danger{background:#B42318;color:#fff}
+.a-accts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.a-acctbtn{display:flex;justify-content:space-between;gap:10px;background:#F7F8FA;border-radius:12px;padding:11px 12px;font-size:13px;font-weight:700;text-align:left;width:100%}
+.a-acctbtn span{color:var(--mut);font-weight:600;text-align:right}
+.a-status{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:26px 20px;text-align:center;margin-top:16px}
+.a-statusico{width:64px;height:64px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;margin:0 auto 14px}
+.a-statusico svg{width:30px;height:30px}
+.a-statusico.amber{background:#FEF3C7;color:#92400E}
+.a-statusico.red{background:#FEE2E2;color:#B42318}
+.a-status h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.a-kv{background:#F7F8FA;border-radius:16px;padding:2px 14px;margin-top:16px;text-align:left}
+.a-kvrow{display:flex;justify-content:space-between;gap:14px;padding:10px 0;font-size:13.5px;border-bottom:1px solid var(--line)}
+.a-kvrow:last-child{border-bottom:0}
+.a-kvrow span{color:var(--mut);font-weight:600}
+.a-kvrow b{text-align:right;overflow-wrap:anywhere}
+.a-reason{background:#FEF2F2;border-radius:14px;padding:12px 14px;margin-top:14px;text-align:left;font-size:13.5px;color:#7A271A;font-weight:600;line-height:1.45}
+.a-actions{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:800;background:#F1F3F5;color:var(--mut);white-space:nowrap}
+.chip.pending{background:#FEF3C7;color:#92400E}
+.chip.active{background:#DCFCE7;color:#166534}
+.chip.rejected{background:#FEE2E2;color:#B42318}
+.chip.invited{background:#DBEAFE;color:#1D4ED8}
+.chip.deactivated{background:#F1F3F5;color:#6B7280}
+.chip.admin{background:#E0E7FF;color:#3730A3}
+.chip.supervisor{background:#FEF3C7;color:#92400E}
+.chip.operator{background:#E3F4EE;color:#0F7B5F}
+.chip.you{background:var(--ink);color:#fff}
+.avabtn{background:var(--soft);color:var(--acc);font-size:14px;font-weight:800;letter-spacing:.02em}
+.acctcard{display:flex;align-items:center;gap:12px;background:#F7F8FA;border-radius:16px;padding:14px}
+.acctava{width:48px;height:48px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none}
+.acctcard b{display:block;font-size:17px;font-weight:800}
+.acctcard small{display:block;overflow-wrap:anywhere}
+.a-sheethead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.xclose{width:36px;height:36px;border-radius:50%;background:#F1F3F5;color:var(--mut);display:grid;place-items:center;font-size:15px;flex:none}
+.a-sec{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:8px 2px 0}
+.alist{display:flex;flex-direction:column;gap:8px}
+.urow{background:#F7F8FA;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.uava{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;letter-spacing:.02em}
+.umain{flex:1;min-width:0}
+.uname{font-size:15px;font-weight:800;display:flex;gap:6px;align-items:center;flex-wrap:wrap;line-height:1.3}
+.umeta{font-size:12px;color:var(--mut);font-weight:600;margin-top:2px;overflow-wrap:anywhere}
+.uactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.mini{height:32px;padding:0 12px;border-radius:10px;font-size:12px;font-weight:800;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.mini.ghost{background:#E9ECF0;color:var(--ink)}
+.mini.danger{background:#FEE2E2;color:#B42318}
+.mini:disabled{opacity:.5}
+.mini:active{transform:scale(.97)}
+.urolesel{height:32px;border:0;border-radius:10px;background:#E9ECF0;font-weight:700;font-size:12px;padding:0 8px;color:var(--ink)}
+.aev{display:flex;gap:10px;align-items:flex-start;background:#F7F8FA;border-radius:14px;padding:10px 12px}
+.adot{width:8px;height:8px;border-radius:50%;background:var(--acc);margin-top:6px;flex:none}
+.adot.access{background:#1D4ED8}
+.atext{font-size:13px;color:var(--mut);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.atext b{color:var(--ink);font-weight:800}
+.ameta2{display:block;font-size:11px;color:#9AA1AC;font-weight:600;margin-top:2px}
+.a-rolepick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body>
-<header><div class="in">
+<div id="authscreen" hidden><div class="authwrap" id="authwrap"></div></div>
+<header id="topbar" hidden><div class="in">
   <button id="back" class="ib" data-a="back" aria-label="Back to pallets" hidden><svg fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <h1 id="title">Pallets</h1>
-  <button class="ib" data-a="data" aria-label="Data and backup"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></button>
+  <button id="databtn" class="ib" data-a="data" aria-label="Data and backup"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></button>
+  <button id="acctbtn" class="ib avabtn" data-a="account" aria-label="Account"><span id="avain">?</span></button>
 </div></header>
 <div id="toast" role="status"><div><b id="tt"></b><span id="tm"></span></div></div>
 
-<main>
+<main id="appmain" hidden>
 <section id="home">
   <div id="tiles" class="sum"></div>
   <div class="searchwrap">
@@ -181,7 +267,7 @@ button,.round{transition:transform .12s ease,background-color .15s}
 </section>
 </main>
 
-<div id="bar-home" class="bar"><div><button class="pill" data-a="new"><svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New pallet</button></div></div>
+<div id="bar-home" class="bar" hidden><div><button class="pill" data-a="new"><svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New pallet</button></div></div>
 <div id="bar-detail" class="bar" hidden><div>
   <button id="scanbtn" class="pill" data-a="scan">Scan</button>
   <label class="round" aria-label="Scan from a photo"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.9a2 2 0 001.7-.9l.8-1.2A2 2 0 0110.1 4h3.8a2 2 0 011.7.9l.8 1.2a2 2 0 001.7.9H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
@@ -200,6 +286,7 @@ button,.round{transition:transform .12s ease,background-color .15s}
     <button class="drow" data-a="csv"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg></span><span class="grow"><b>Export CSV</b><small>Pallet, item, qty, time</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button class="drow" data-a="backup"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></span><span class="grow"><b>Back up JSON</b><small>Full data backup</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button class="drow" data-a="pickFile"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 8l5-5 5 5M12 3v12"/></svg></span><span class="grow"><b>Restore or import</b><small>JSON or CSV file</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button id="clearalldata" class="drow danger" data-a="clearAll"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 002 2h6a2 2 0 002-2l1-13M9 7V4a2 2 0 012-2h2a2 2 0 012 2v3"/></svg></span><span class="grow"><b>Clear all data</b><small>Remove every pallet and item</small></span><i class="chev" aria-hidden="true">›</i></button>
   </div>
   <button class="btn alt" data-a="dataClose">Cancel</button>
 </div></div>
@@ -214,6 +301,8 @@ button,.round{transition:transform .12s ease,background-color .15s}
   <button class="btn alt" data-a="replace">Replace all data</button>
   <button class="btn alt" data-a="pvClose">Cancel</button>
 </div></div>
+
+<div id="amodal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="asheet"></div></div>
 
 <script>
 
@@ -286,7 +375,7 @@ function paintResults(){
 
 function render(flash,bump,isNew){
   const home=cur===null,changed=home!==wasHome;wasHome=home;
-  $('home').hidden=!home;$('detail').hidden=home;$('back').hidden=home;$('bar-home').hidden=!home;$('bar-detail').hidden=home;
+  $('home').hidden=!home;$('detail').hidden=home;$('back').hidden=home;$('bar-home').hidden=!home||!isSupervisor();$('bar-detail').hidden=home;
   $('title').textContent=home?'Pallets':'Pallet '+cur;
   if(changed){for(const [el,cl] of [[$(home?'home':'detail'),home?'to-l':'to-r'],[$('title'),'tin']]){el.classList.remove('to-r','to-l','tin');void el.offsetWidth;el.classList.add(cl)}window.scrollTo(0,0)}
   if(home){
@@ -321,6 +410,8 @@ function addItem(raw,cam){
     toast('Storage full','Could not save — the item was not added.',1);
     return;
   }
+  const u=currentUser();
+  if(u)logEvent({type:cam?'scan':'add',person:u.name,personId:u.id,role:u.role,pallet:cur,target:c,action:cam?'scanned':'added',note:cam?'Camera scan':'Typed code'});
   render(c,c,true);
   if(cam){
     const v=$('vf');v.classList.remove('hit','dup');void v.offsetWidth;v.classList.add('hit');
@@ -330,7 +421,14 @@ function addItem(raw,cam){
   }
   $('code').value='';
 }
-function setQty(c,n){const old=db.pallets[cur][c];db.pallets[cur][c]=Math.max(1,n||1);if(!save()){db.pallets[cur][c]=old;toast('Storage full','Quantity change was not saved.',1);render(null,c);return}render(null,c)}
+function setQty(c,n){
+  const old=db.pallets[cur][c],val=Math.max(1,n||1);
+  db.pallets[cur][c]=val;
+  if(!save()){db.pallets[cur][c]=old;toast('Storage full','Quantity change was not saved.',1);render(null,c);return}
+  const u=currentUser();
+  if(u&&old!==val)logEvent({type:'qty',person:u.name,personId:u.id,role:u.role,pallet:cur,target:c,action:'updated quantity on',note:`${c}: ${old} → ${val}`});
+  render(null,c);
+}
 
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function cameraHint(e){
@@ -382,8 +480,8 @@ async function startScan(){
 async function stopScan(){
   ++scanSeq;clearTimeout(resizeTimer);restarting=false;
   const inst=qr;qr=null;
-  if(inst&&scanning){try{await inst.stop();inst.clear()}catch(e){}}
   scanning=false;$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
+  if(inst){try{await inst.stop();inst.clear()}catch(e){}}
 }
 async function restartScan(){
   if(restarting||!scanning)return;
@@ -406,8 +504,9 @@ function watchVf(){
 const sheetTimers={};
 function openSheet(id){const m=$(id);clearTimeout(sheetTimers[id]);m.classList.remove('closing');m.hidden=false}
 function closeSheet(id){const m=$(id);m.classList.add('closing');clearTimeout(sheetTimers[id]);sheetTimers[id]=setTimeout(()=>{m.hidden=true;m.classList.remove('closing')},160)}
-let replaceArmed=false,replaceTimer,pending=null;
+let replaceArmed=false,replaceTimer,pending=null,clearArmed=false,clearTimer;
 function resetReplace(){clearTimeout(replaceTimer);replaceArmed=false;const b=document.querySelector('[data-a="replace"]');if(b){b.classList.remove('armed');b.textContent='Replace all data'}}
+function resetClearAll(){clearTimeout(clearTimer);clearArmed=false;const b=$('clearalldata');if(b){b.classList.remove('armed');b.querySelector('b').textContent='Clear all data';b.querySelector('small').textContent='Remove every pallet and item'}}
 
 function csvParse(text){
   const rows=[];let row=[],cell='',q=false;
@@ -480,6 +579,476 @@ function jsonImport(text){
   return{pallets,times,stats:{pallets:Object.keys(pallets).length,items,units},skipped};
 }
 
+const AKEY='pallettrack_auth_v1';
+const MIN=60000,HR=3600000,DAY=86400000;
+const DEFAULT_USERS=[
+  {name:'Sophea Yim',email:'admin@company.com',employeeId:'EMP-0001',role:'Admin',status:'active'},
+  {name:'Sokha Chan',email:'sokha.chan@company.com',employeeId:'EMP-0104',role:'Operator',status:'active'},
+  {name:'Ravi Patel',email:'ravi.patel@company.com',employeeId:'EMP-0077',role:'Supervisor',status:'active'},
+  {name:'Elena Garcia',email:'elena.garcia@company.com',employeeId:'',role:'Operator',status:'invited'},
+  {name:'Borey Sok',email:'borey.sok@company.com',employeeId:'EMP-0064',role:'Operator',status:'deactivated'}
+];
+function configUsers(){
+  const source=Array.isArray(window.PALLETTRACK_USERS)&&window.PALLETTRACK_USERS.length?window.PALLETTRACK_USERS:DEFAULT_USERS;
+  const seen=new Set(),out=[];
+  for(const u of source){
+    if(!u||typeof u!=='object')continue;
+    const name=String(u.name||'').trim();
+    const email=String(u.email||'').trim().toLowerCase();
+    if(!name||!email||seen.has(email))continue;
+    seen.add(email);
+    const user={
+      name,email,
+      employeeId:String(u.employeeId||'').trim().toUpperCase(),
+      role:['Admin','Supervisor','Operator'].includes(u.role)?u.role:'Operator',
+      status:['active','invited','deactivated'].includes(u.status)?u.status:'active'
+    };
+    const hash=String(u.passwordHash||'');
+    const salt=String(u.salt||'');
+    if(/^[a-f0-9]{64}$/i.test(hash)&&/^[a-f0-9]{32}$/i.test(salt)){
+      user.passwordHash=hash.toLowerCase();
+      user.salt=salt.toLowerCase();
+    }
+    out.push(user);
+  }
+  return out;
+}
+function seedAuth(){
+  const t=Date.now();
+  const users=configUsers().map((u,i)=>({...u,id:'u'+(i+1),lastLogin:null}));
+  return{
+    sessionUserId:null,seq:Math.max(10,users.length+5),activitySeq:0,
+    users,
+    requests:[{id:'r1',name:'Sok Dara',email:'dara@company.com',employeeId:'EMP-0142',requestedAt:t-2*HR,status:'pending'}],
+    activity:[]
+  };
+}
+function loadAuth(){
+  try{
+    const a=JSON.parse(localStorage.getItem(AKEY));
+    if(a&&Array.isArray(a.users)){
+      a.requests=Array.isArray(a.requests)?a.requests:[];
+      a.activity=Array.isArray(a.activity)?a.activity:[];
+      a.seq=Number(a.seq)||10;
+      a.activitySeq=Number(a.activitySeq)||0;
+      return a;
+    }
+  }catch(e){}
+  return seedAuth();
+}
+let auth=loadAuth();
+const saveAuth=()=>{try{localStorage.setItem(AKEY,JSON.stringify(auth));return true}catch(e){return false}};
+function syncConfigUsers(){
+  if(!Array.isArray(window.PALLETTRACK_USERS)||!window.PALLETTRACK_USERS.length)return;
+  let changed=false;
+  for(const u of configUsers()){
+    const existing=auth.users.find(x=>x.email.toLowerCase()===u.email);
+    if(!existing){
+      auth.users.push({...u,id:'u'+(++auth.seq),lastLogin:null});
+      changed=true;
+    }else if(!existing.passwordHash&&u.passwordHash){
+      existing.passwordHash=u.passwordHash;
+      existing.salt=u.salt;
+      changed=true;
+    }
+  }
+  if(changed)saveAuth();
+}
+syncConfigUsers();
+const findUser=id=>auth.users.find(u=>u.id===id);
+const findReq=id=>auth.requests.find(r=>r.id===id);
+const userByEmail=e=>auth.users.find(u=>u.email.toLowerCase()===String(e).trim().toLowerCase());
+const me=()=>auth.users.find(u=>u.id===auth.sessionUserId)||null;
+const activeAdmins=()=>auth.users.filter(u=>u.role==='Admin'&&u.status==='active').length;
+const currentUser=()=>{
+  const u=me();
+  if(u&&u.status==='active')return u;
+  if(auth.sessionUserId){auth.sessionUserId=null;saveAuth()}
+  return null;
+};
+const isAdmin=()=>{const u=currentUser();return !!u&&u.role==='Admin'};
+const isSupervisor=()=>{const u=currentUser();return !!u&&(u.role==='Admin'||u.role==='Supervisor')};
+const initials=n=>String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+function timeAgo(ts){
+  if(!ts)return 'never';
+  const diff=Date.now()-ts;
+  if(diff<60000)return 'just now';
+  const m=Math.floor(diff/60000);
+  if(m<60)return m+' min ago';
+  const h=Math.floor(m/60);
+  if(h<24)return h+' h ago';
+  const d=Math.floor(h/24);
+  if(d===1)return 'yesterday';
+  if(d<7)return d+' days ago';
+  return new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+}
+function logEvent(e){
+  const u=currentUser();
+  auth.activity.push({id:'a'+(++auth.activitySeq),at:Date.now(),kind:'warehouse',person:u?u.name:'',personId:u?u.id:null,role:u?u.role:'',pallet:null,target:'',action:'',note:'',...e});
+  if(auth.activity.length>500)auth.activity=auth.activity.slice(-500);
+  saveAuth();
+}
+const roleChip=r=>`<span class="chip ${String(r).toLowerCase()}">${esc(r)}</span>`;
+const statusChip=s=>`<span class="chip ${s}">${esc(s[0].toUpperCase()+s.slice(1))}</span>`;
+const canHash=()=>!!(window.crypto&&window.crypto.subtle&&window.crypto.getRandomValues);
+function newSalt(){
+  const bytes=new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function hashPw(pw,salt){
+  const data=new TextEncoder().encode(salt+':'+pw);
+  const digest=await crypto.subtle.digest('SHA-256',data);
+  return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function checkPw(u,pw){
+  if(!u.passwordHash||!u.salt||!canHash())return false;
+  try{return (await hashPw(pw,u.salt))===u.passwordHash}catch(e){return false}
+}
+
+let authView='login',authErr='',authEmail='',inviteId=null,waitId=null,reqForm={name:'',email:'',employeeId:''};
+function authBrand(){return `<div class="a-brand"><img src="favicon.svg" alt=""><b>PalletTrack</b></div>`}
+function demoAccounts(){
+  const users=auth.users.length?auth.users:configUsers().map((u,i)=>({...u,id:'d'+(i+1)}));
+  return users.slice(0,6).map(u=>({email:u.email,label:u.status==='deactivated'?'Deactivated':u.status==='invited'?'Invited':u.role}));
+}
+function loginView(){
+  return `${authBrand()}
+  <div class="a-hero"><div class="a-eyebrow">Warehouse inventory</div><h1>Sign in</h1><p class="a-sub">Approved accounts sign in here. Access is controlled by an admin.</p></div>
+  <div class="a-panel">
+    <form id="loginform" novalidate>
+      <label class="a-field"><span class="a-lab">Work email</span><input id="loginEmail" class="a-inp" type="email" inputmode="email" autocomplete="username" placeholder="you@company.com" value="${esc(authEmail)}"></label>
+      <label class="a-field"><span class="a-lab">Password</span><input id="loginPw" class="a-inp" type="password" autocomplete="current-password" placeholder="Your password"></label>
+      ${authErr?`<p class="a-formerr">${esc(authErr)}</p>`:''}
+      <div class="a-note">Demo: seed accounts use password <b>demo-pass</b>. Invited accounts choose their own on first sign-in.</div>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+    <p class="a-lab" style="margin:16px 0 6px">Demo accounts</p>
+    <div class="a-accts">
+      ${demoAccounts().map(a=>`<button type="button" class="a-acctbtn" data-auth="fillLogin" data-email="${esc(a.email)}"><b>${esc(a.email)}</b><span>${esc(a.label)}</span></button>`).join('')}
+    </div>
+    <p class="a-altlink">Need an account? <button type="button" data-auth="goRequest">Request access</button></p>
+  </div>`;
+}
+function requestView(){
+  return `${authBrand()}
+  <div class="a-hero"><div class="a-eyebrow">PalletTrack warehouse</div><h1>Request access</h1><p class="a-sub">Ask for an account. An admin reviews every request before it becomes a login.</p></div>
+  <div class="a-panel">
+    <form id="reqform" novalidate>
+      <label class="a-field"><span class="a-lab">Full name</span><input id="reqname" class="a-inp" autocomplete="name" placeholder="Sok Dara" value="${esc(reqForm.name)}"></label>
+      <label class="a-field"><span class="a-lab">Work email</span><input id="reqemail" class="a-inp" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" value="${esc(reqForm.email)}"></label>
+      <label class="a-field"><span class="a-lab">Employee ID <small>optional</small></span><input id="reqemp" class="a-inp" autocomplete="off" placeholder="EMP-0142" value="${esc(reqForm.employeeId)}"></label>
+      ${authErr?`<p class="a-formerr">${esc(authErr)}</p>`:''}
+      <div class="a-note"><b>Demo tip:</b> sign in as <b>admin@company.com</b> to approve requests.</div>
+      <button class="btn primary" type="submit">Send request</button>
+    </form>
+    <p class="a-altlink">Already approved? <button type="button" data-auth="goLogin">Sign in</button></p>
+  </div>`;
+}
+function waitingView(r){
+  if(r.status==='approved')return approvedView(r);
+  if(r.status==='rejected')return rejectedView(r);
+  return `${authBrand()}
+  <div class="a-hero"><div class="a-eyebrow">Request received</div><h1>Waiting for approval</h1><p class="a-sub">Your request is with the admins. Nothing else to do for now.</p></div>
+  <div class="a-status">
+    <div class="a-statusico amber"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+    <h2>Request pending</h2>
+    <p class="a-sub">We'll email <b>${esc(r.email)}</b> when a decision is made.</p>
+    ${statusChip('pending')}
+    <div class="a-kv">
+      <div class="a-kvrow"><span>Name</span><b>${esc(r.name)}</b></div>
+      <div class="a-kvrow"><span>Email</span><b>${esc(r.email)}</b></div>
+      ${r.employeeId?`<div class="a-kvrow"><span>Employee ID</span><b>${esc(r.employeeId)}</b></div>`:''}
+      <div class="a-kvrow"><span>Requested</span><b>${timeAgo(r.requestedAt)}</b></div>
+    </div>
+    <div class="a-actions">
+      <button class="btn alt" data-auth="checkStatus">Check status</button>
+      <button class="btn alt" data-auth="goLogin">Back to sign in</button>
+    </div>
+  </div>`;
+}
+function approvedView(r){
+  return `${authBrand()}
+  <div class="a-hero"><div class="a-eyebrow">Decision made</div><h1>You're approved</h1><p class="a-sub">Sign in with your email to set a password and activate the account.</p></div>
+  <div class="a-status">
+    <div class="a-statusico"><svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6"/></svg></div>
+    <h2>Access approved</h2>
+    <p class="a-sub">An admin approved <b>${esc(r.email)}</b>.</p>
+    ${statusChip('approved')}
+    <div class="a-kv">
+      <div class="a-kvrow"><span>Name</span><b>${esc(r.name)}</b></div>
+      <div class="a-kvrow"><span>Role</span><b>${esc(r.role||'Operator')}</b></div>
+      <div class="a-kvrow"><span>Approved</span><b>${timeAgo(r.decidedAt)}</b></div>
+    </div>
+    <div class="a-actions">
+      <button class="btn primary" data-auth="goLogin" data-email="${esc(r.email)}">Sign in to set password</button>
+    </div>
+  </div>`;
+}
+function rejectedView(r){
+  return `${authBrand()}
+  <div class="a-hero"><div class="a-eyebrow">Decision made</div><h1>Request declined</h1><p class="a-sub">An admin reviewed your request and did not approve it.</p></div>
+  <div class="a-status">
+    <div class="a-statusico red"><svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+    <h2>Access not granted</h2>
+    ${statusChip('rejected')}
+    <div class="a-reason"><b>Reason</b><br>${esc(r.reason||'No reason was provided.')}</div>
+    <div class="a-kv"><div class="a-kvrow"><span>Decided</span><b>${timeAgo(r.decidedAt)}</b></div></div>
+    <div class="a-actions">
+      <button class="btn primary" data-auth="tryAgain">Request access again</button>
+      <button class="btn alt" data-auth="goLogin">Back to sign in</button>
+    </div>
+  </div>`;
+}
+function setPwView(u){
+  const fresh=u.status==='invited';
+  return `${authBrand()}
+  <div class="a-hero"><div class="a-eyebrow">${fresh?'Account activation':'Password setup'}</div><h1>Set your password</h1><p class="a-sub">Choose a password for <b>${esc(u.email)}</b>${fresh?' to activate the account.':'.'}</p></div>
+  <div class="a-panel">
+    <form id="pwform" novalidate>
+      <label class="a-field"><span class="a-lab">New password</span><input id="pw" class="a-inp" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <label class="a-field"><span class="a-lab">Confirm password</span><input id="pw2" class="a-inp" type="password" autocomplete="new-password" placeholder="Repeat the password"></label>
+      ${authErr?`<p class="a-formerr">${esc(authErr)}</p>`:''}
+      <div class="a-note">This demo keeps only a salted SHA-256 hash in this browser. Real apps hash on a server.</div>
+      <button class="btn primary" type="submit">${fresh?'Activate account':'Save password'}</button>
+      <p class="a-altlink">Wrong account? <button type="button" data-auth="goLogin">Back to sign in</button></p>
+    </form>
+  </div>`;
+}
+const authActions={
+  fillLogin:d=>{authEmail=d.email||'';authErr='';renderAuthScreen()},
+  goLogin:d=>{authView='login';authErr='';inviteId=null;if(d&&d.email)authEmail=d.email;renderAuthScreen()},
+  goRequest:()=>{authView='request';authErr='';renderAuthScreen()},
+  tryAgain:()=>{
+    const r=waitId?findReq(waitId):null;
+    reqForm={name:r?r.name:'',email:r?r.email:'',employeeId:r?r.employeeId:''};
+    authView='request';authErr='';renderAuthScreen();
+  },
+  checkStatus:()=>{
+    const r=waitId?findReq(waitId):null;
+    renderAuthScreen();
+    toast(r&&r.status==='pending'?'Still waiting':'Status updated',r&&r.status==='pending'?'No decision yet — check back soon.':'Your request status changed.');
+  }
+};
+function renderAuthScreen(){
+  if(currentUser()){enterApp();return}
+  $('authscreen').hidden=false;
+  $('topbar').hidden=true;$('appmain').hidden=true;$('bar-home').hidden=true;$('bar-detail').hidden=true;
+  let html;
+  if(authView==='setpw'){
+    const u=findUser(inviteId);
+    if(u)html=setPwView(u);
+    else{authView='login';html=loginView()}
+  }else if(authView==='waiting'){
+    const r=waitId?findReq(waitId):null;
+    html=r?waitingView(r):loginView();
+  }else if(authView==='request'){
+    html=requestView();
+  }else{
+    html=loginView();
+  }
+  $('authwrap').innerHTML=html;
+}
+async function submitLogin(){
+  const email=($('loginEmail').value||'').trim().toLowerCase();
+  const pw=$('loginPw').value||'';
+  authEmail=email;
+  if(!email||!pw){authErr='Enter your email and password.';renderAuthScreen();return}
+  const u=userByEmail(email);
+  if(!u){authErr='No demo account uses that email. Pick one below.';renderAuthScreen();return}
+  if(u.status==='deactivated'){authErr='This account is deactivated. Ask an admin to reactivate it.';renderAuthScreen();return}
+  if(u.status==='invited'||!u.passwordHash){inviteId=u.id;authView='setpw';authErr='';renderAuthScreen();return}
+  if(!canHash()){authErr='Password checks need HTTPS or localhost in this browser.';renderAuthScreen();return}
+  const ok=await checkPw(u,pw);
+  if(!ok){authErr='Incorrect password. Try again.';renderAuthScreen();return}
+  u.lastLogin=Date.now();
+  auth.sessionUserId=u.id;
+  logEvent({kind:'access',type:'login',person:u.name,personId:u.id,role:u.role,action:'signed in',target:'',note:'This device'});
+  saveAuth();
+  authErr='';authEmail='';
+  enterApp();toast('Signed in',`Welcome back, ${u.name}.`);
+}
+function submitRequest(){
+  const name=($('reqname').value||'').trim();
+  const email=($('reqemail').value||'').trim().toLowerCase();
+  const employeeId=($('reqemp').value||'').trim().toUpperCase();
+  reqForm={name,email,employeeId};
+  if(!name){authErr='Enter your full name.';renderAuthScreen();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authErr='Enter a valid work email address.';renderAuthScreen();return}
+  const taken=auth.users.some(u=>u.email.toLowerCase()===email)||auth.requests.some(r=>(r.status==='pending'||r.status==='approved')&&r.email.toLowerCase()===email);
+  if(taken){authErr='A request or account already exists for this email. Try signing in instead.';renderAuthScreen();return}
+  const r={id:'r'+(++auth.seq),name,email,employeeId,requestedAt:Date.now(),status:'pending'};
+  auth.requests.push(r);
+  logEvent({kind:'access',type:'request',person:name,personId:null,role:'Visitor',action:'requested access',target:'',note:email});
+  saveAuth();
+  waitId=r.id;reqForm={name:'',email:'',employeeId:''};authErr='';authView='waiting';
+  renderAuthScreen();toast('Request sent','An admin will review it shortly.');
+}
+async function submitPassword(){
+  const pw=($('pw').value||''),pw2=($('pw2').value||'');
+  if(pw.length<8){authErr='Use at least 8 characters.';renderAuthScreen();return}
+  if(pw!==pw2){authErr='The passwords do not match.';renderAuthScreen();return}
+  const u=findUser(inviteId);
+  if(!u||(u.status!=='invited'&&u.status!=='active')){authErr='That password setup is no longer valid. Sign in again.';authView='login';renderAuthScreen();return}
+  if(!canHash()){authErr='Password setup needs HTTPS or localhost in this browser.';renderAuthScreen();return}
+  const activated=u.status==='invited';
+  let hash;
+  try{
+    if(!u.salt)u.salt=newSalt();
+    hash=await hashPw(pw,u.salt);
+  }catch(e){authErr='Could not secure the password in this browser.';renderAuthScreen();return}
+  u.passwordHash=hash;
+  if(activated)u.status='active';
+  u.lastLogin=Date.now();
+  auth.sessionUserId=u.id;
+  logEvent({kind:'access',type:'password',person:u.name,personId:u.id,role:u.role,action:activated?'activated their account':'set a password',target:'',note:u.email});
+  saveAuth();
+  authErr='';inviteId=null;authView='login';
+  enterApp();toast(activated?'Account activated':'Password saved',`Welcome, ${u.name}.`);
+}
+function enterApp(){
+  const u=currentUser();
+  if(!u){authView='login';renderAuthScreen();return}
+  $('authscreen').hidden=true;
+  $('topbar').hidden=false;
+  $('appmain').hidden=false;
+  $('avain').textContent=initials(u.name);
+  $('acctbtn').title=`${u.name} · ${u.role}`;
+  applyRole();
+  render();
+}
+function signOut(){
+  stopScan();
+  cur=null;
+  ['amodal','datamodal','pvmodal','modal'].forEach(id=>{const m=$(id);if(m){m.hidden=true;m.classList.remove('closing')}});
+  auth.sessionUserId=null;saveAuth();
+  authView='login';authErr='';authEmail='';inviteId=null;waitId=null;
+  $('authscreen').hidden=false;
+  $('topbar').hidden=true;
+  $('appmain').hidden=true;
+  $('bar-home').hidden=true;
+  $('bar-detail').hidden=true;
+  renderAuthScreen();
+  toast('Signed out','See you next shift.');
+}
+function applyRole(){
+  const u=currentUser();if(!u)return;
+  const sup=isSupervisor(),adm=isAdmin();
+  $('databtn').hidden=!sup;
+  $('delbtn').hidden=!sup;
+  document.querySelectorAll('#datamodal [data-a="pickFile"],#datamodal [data-a="clearAll"]').forEach(el=>el.hidden=!adm);
+  document.querySelectorAll('#datamodal [data-a="csv"],#datamodal [data-a="backup"]').forEach(el=>el.hidden=!sup);
+}
+
+let acctView='account',approveId=null,approveRole='Operator',rejectId=null;
+function openAccount(){acctView='account';drawAccount()}
+function closeAccount(){$('amodal').hidden=true}
+function drawAccount(){
+  const u=currentUser();if(!u){closeAccount();return}
+  if(u.role!=='Admin'&&(acctView==='users'||acctView==='approve'||acctView==='reject'))acctView='account';
+  let html;
+  if(acctView==='users')html=usersSheet(u);
+  else if(acctView==='activity')html=activitySheet(u);
+  else if(acctView==='approve')html=approveSheet();
+  else if(acctView==='reject')html=rejectSheet();
+  else html=accountSheet(u);
+  $('asheet').innerHTML=html;
+  $('amodal').hidden=false;
+}
+function accountSheet(u){
+  return `<div class="a-sheethead"><h2>Account</h2><button class="xclose" data-a="acctClose" aria-label="Close">✕</button></div>
+  <div class="acctcard"><span class="acctava">${esc(initials(u.name))}</span><div class="grow"><b>${esc(u.name)}</b><small>${esc(u.email)}</small></div></div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${roleChip(u.role)}<span class="chip active">Active</span><span class="chip">Last login ${timeAgo(u.lastLogin)}</span></div>
+  <button class="btn alt" data-a="acctActivity">Activity</button>
+  ${u.role==='Admin'?`<button class="btn alt" data-a="acctUsers">Manage users</button>`:''}
+  <button class="btn" data-a="signOut">Sign out</button>`;
+}
+function usersSheet(u){
+  const pending=auth.requests.filter(r=>r.status==='pending').sort((a,b)=>b.requestedAt-a.requestedAt);
+  const rank={Admin:0,Supervisor:1,Operator:2};
+  const users=[...auth.users].sort((a,b)=>(rank[a.role]-rank[b.role])||a.name.localeCompare(b.name));
+  return `<div class="a-sheethead"><h2>Users</h2><button class="xclose" data-a="acctClose" aria-label="Close">✕</button></div>
+  <p class="a-sub" style="font-size:13.5px">Review access requests and manage roles.</p>
+  <p class="a-sec">Pending requests · ${pending.length}</p>
+  <div class="alist">${pending.length?pending.map(reqRow).join(''):'<div class="aev"><span class="adot"></span><span class="atext">No pending requests.</span></div>'}</div>
+  <p class="a-sec">Team · ${users.length}</p>
+  <div class="alist">${users.map(x=>userRow(x,u)).join('')}</div>
+  <button class="btn alt" data-a="acctBack">Back to account</button>`;
+}
+function reqRow(r){
+  return `<div class="urow"><span class="uava">${esc(initials(r.name))}</span><div class="umain">
+    <div class="uname">${esc(r.name)} ${statusChip('pending')}</div>
+    <div class="umeta">${esc(r.email)}${r.employeeId?' · '+esc(r.employeeId):''}</div>
+    <div class="umeta">Requested ${timeAgo(r.requestedAt)}</div>
+    <div class="uactions"><button class="mini" data-a="approveReq" data-p="${esc(r.id)}">Approve</button><button class="mini ghost" data-a="rejectReq" data-p="${esc(r.id)}">Reject</button></div>
+  </div></div>`;
+}
+function userRow(x,u){
+  const self=x.id===u.id;
+  const last=x.role==='Admin'&&x.status==='active'&&activeAdmins()===1;
+  const opts=['Operator','Supervisor','Admin'].map(r=>`<option value="${r}"${x.role===r?' selected':''}>${r}</option>`).join('');
+  return `<div class="urow"><span class="uava">${esc(initials(x.name))}</span><div class="umain">
+    <div class="uname">${esc(x.name)} ${roleChip(x.role)} ${statusChip(x.status)}${self?'<span class="chip you">You</span>':''}</div>
+    <div class="umeta">${esc(x.email)}${x.employeeId?' · '+esc(x.employeeId):''}</div>
+    <div class="uactions">
+      <select class="urolesel" data-rolefor="${esc(x.id)}" aria-label="Role for ${esc(x.name)}"${last?' disabled':''}>${opts}</select>
+      ${x.status==='deactivated'
+        ?`<button class="mini" data-a="toggleUser" data-p="${esc(x.id)}">Reactivate</button>`
+        :`<button class="mini danger" data-a="toggleUser" data-p="${esc(x.id)}"${self?' disabled':''}>Deactivate</button>`}
+    </div>
+  </div></div>`;
+}
+function approveSheet(){
+  const r=findReq(approveId),u=currentUser();
+  if(!r)return u?usersSheet(u):'';
+  return `<div class="a-sheethead"><h2>Approve request</h2><button class="xclose" data-a="acctUsers" aria-label="Close">✕</button></div>
+  <p class="a-sub" style="font-size:13.5px">Create an account for <b>${esc(r.name)}</b>.</p>
+  <div class="aev"><span class="adot access"></span><span class="grow"><span class="atext"><b>${esc(r.email)}</b></span><span class="ameta2">${r.employeeId?esc(r.employeeId)+' · ':''}Requested ${timeAgo(r.requestedAt)}</span></span></div>
+  <p class="a-lab">Choose a role</p>
+  <div class="a-rolepick">${['Operator','Supervisor','Admin'].map(x=>`<button class="mini ${approveRole===x?'':'ghost'}" data-a="pickRole" data-p="${x}" aria-pressed="${approveRole===x}">${x}</button>`).join('')}</div>
+  <div class="a-note">They'll get an invite. The account stays Invited until they set a password by signing in.</div>
+  <button class="btn primary" data-a="confirmApprove">Approve and send invite</button>
+  <button class="btn alt" data-a="acctUsers">Cancel</button>`;
+}
+function rejectSheet(){
+  const r=findReq(rejectId),u=currentUser();
+  if(!r)return u?usersSheet(u):'';
+  return `<div class="a-sheethead"><h2>Reject request</h2><button class="xclose" data-a="acctUsers" aria-label="Close">✕</button></div>
+  <p class="a-sub" style="font-size:13.5px">Reject the request from <b>${esc(r.name)}</b> (${esc(r.email)}).</p>
+  <label class="a-field"><span class="a-lab">Reason <small>optional</small></span><textarea id="rejReason" class="a-inp" placeholder="e.g. Could not verify employment"></textarea></label>
+  <button class="btn danger" data-a="confirmReject">Reject request</button>
+  <button class="btn alt" data-a="acctUsers">Cancel</button>`;
+}
+function visibleActivity(){
+  const u=currentUser();if(!u)return[];
+  if(u.role==='Admin')return auth.activity;
+  if(u.role==='Supervisor')return auth.activity.filter(e=>e.kind==='warehouse');
+  return auth.activity.filter(e=>e.kind==='warehouse'&&e.personId===u.id);
+}
+function evRow(e){
+  const sub=e.target||e.pallet||'';
+  return `<div class="aev"><span class="adot ${e.kind==='access'?'access':''}"></span><span class="grow"><span class="atext"><b>${esc(e.person)}</b> ${esc(e.action)}${sub?' <b>'+esc(sub)+'</b>':''}</span><span class="ameta2">${esc(e.note||'')}${e.note?' · ':''}${timeAgo(e.at)}</span></span></div>`;
+}
+function activitySheet(u){
+  const list=visibleActivity().slice().sort((a,b)=>b.at-a.at).slice(0,60);
+  return `<div class="a-sheethead"><h2>Activity</h2><button class="xclose" data-a="acctClose" aria-label="Close">✕</button></div>
+  <p class="a-sub" style="font-size:13.5px">${u.role==='Admin'?'Everything, including access changes.':u.role==='Supervisor'?'Warehouse events across the team.':'Your own warehouse events.'}</p>
+  <div class="alist">${list.length?list.map(evRow).join(''):'<div class="aev"><span class="adot"></span><span class="atext">No activity yet. Scans will appear here.</span></div>'}</div>
+  ${u.role==='Admin'?'<button class="btn alt" data-a="exportActivity">Export CSV</button>':''}
+  <button class="btn alt" data-a="acctBack">Back to account</button>`;
+}
+document.addEventListener('submit',e=>{
+  if(e.target.id==='loginform'){e.preventDefault();submitLogin()}
+  else if(e.target.id==='reqform'){e.preventDefault();submitRequest()}
+  else if(e.target.id==='pwform'){e.preventDefault();submitPassword()}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-auth]');
+  if(!b)return;
+  const fn=authActions[b.dataset.auth];
+  if(fn)fn(b.dataset);
+});
+
 const act={
   open:async(p)=>{cur=p;render()},
   back:()=>{const st=stopScan();cur=null;render();return st},
@@ -494,6 +1063,8 @@ const act={
       const q=db.pallets[cur][c],ts=db.times[cur]?db.times[cur][c]:undefined;
       delete db.pallets[cur][c];if(db.times[cur])delete db.times[cur][c];
       if(!save()){db.pallets[cur][c]=q;if(ts!==undefined){db.times[cur]=db.times[cur]||{};db.times[cur][c]=ts}toast('Storage full','The item was not removed.',1);render();return}
+      const u=currentUser();
+      if(u)logEvent({type:'remove',person:u.name,personId:u.id,role:u.role,pallet:cur,target:c,action:'removed',note:`${c} removed from pallet`});
       render();
     };
     if(r&&!RM){r.classList.add('out');setTimeout(go,180)}else go();
@@ -510,16 +1081,20 @@ const act={
   create:()=>{
     const id=$('newid').value.trim().toUpperCase();
     if(!id){toast('Enter a pallet number','For example 006 or RACK-A1.',1);return}
-    if(!db.pallets[id]){db.pallets[id]={};if(!save()){delete db.pallets[id];toast('Storage full','Could not create the pallet.',1);return}}
+    const isNew=!db.pallets[id];
+    if(isNew){db.pallets[id]={};if(!save()){delete db.pallets[id];toast('Storage full','Could not create the pallet.',1);return}}
+    if(isNew){const u=currentUser();if(u)logEvent({type:'create',person:u.name,personId:u.id,role:u.role,pallet:id,target:id,action:'created pallet',note:'New pallet'})}
     $('modal').hidden=true;cur=id;render();
   },
   delete:async()=>{
     const b=$('delbtn');
     if(b.dataset.armed){
       clearTimeout(delTimer);
-      const p=db.pallets[cur],t=db.times&&db.times[cur];
+      const pid=cur,p=db.pallets[cur],t=db.times&&db.times[cur];
       delete db.pallets[cur];if(db.times)delete db.times[cur];
       if(!save()){db.pallets[cur]=p;if(t!==undefined){db.times=db.times||{};db.times[cur]=t}b.dataset.armed='';b.textContent='Delete pallet';toast('Storage full','The pallet was not deleted.',1);return}
+      const u=currentUser();
+      if(u)logEvent({type:'delete',person:u.name,personId:u.id,role:u.role,pallet:pid,target:pid,action:'deleted pallet',note:'Pallet and items removed'});
       b.dataset.armed='';b.textContent='Delete pallet';stopScan();cur=null;render();return
     }
     b.dataset.armed='1';b.textContent='Tap again to delete this pallet';
@@ -530,14 +1105,37 @@ const act={
     Object.keys(db.pallets).sort(nat).forEach(p=>Object.entries(db.pallets[p]).forEach(([c,q])=>rows.push([p,c,q,fmtTs(db.times[p]&&db.times[p][c])])));
     if(rows.length===1){toast('Nothing to export','Scan some items first.',1);return}
     download('pallet_stock_'+stamp()+'.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+    const u=currentUser();
+    if(u)logEvent({type:'export',person:u.name,personId:u.id,role:u.role,target:'stock CSV',action:'exported',note:plural(rows.length-1,'row')});
     toast('CSV exported','Current stock saved to your downloads.');
   },
-  data:()=>openSheet('datamodal'),
-  dataClose:()=>closeSheet('datamodal'),
+  data:()=>{resetClearAll();openSheet('datamodal')},
+  dataClose:()=>{resetClearAll();closeSheet('datamodal')},
+  clearAll:()=>{
+    const b=$('clearalldata');
+    if(!clearArmed){
+      resetReplace();
+      clearArmed=true;b.classList.add('armed');
+      b.querySelector('b').textContent='Tap again to erase everything';
+      b.querySelector('small').textContent='This cannot be undone — back up first';
+      clearTimer=setTimeout(resetClearAll,3500);
+      return;
+    }
+    resetClearAll();
+    const prev=db;
+    db={pallets:{},times:{}};
+    if(!save()){db=prev;toast('Could not save','Storage is full — nothing was deleted.',1);return}
+    const u=currentUser();
+    if(u)logEvent({type:'delete',person:u.name,personId:u.id,role:u.role,target:'all data',action:'cleared',note:'Every pallet and item removed'});
+    stopScan();cur=null;pending=null;closeSheet('datamodal');render();
+    toast('All data cleared','Every pallet and item was removed.');
+  },
   csv:()=>{closeSheet('datamodal');act.export()},
   backup:()=>{
     closeSheet('datamodal');
     download('pallettrack_backup_'+stamp()+'.json',JSON.stringify({format:'pallettrack-backup',version:1,exportedAt:new Date().toISOString(),pallets:db.pallets,times:db.times},null,2),'application/json');
+    const u=currentUser();
+    if(u)logEvent({type:'export',person:u.name,personId:u.id,role:u.role,target:'JSON backup',action:'exported',note:'Full data backup'});
     toast('Backup saved','Full JSON backup downloaded.');
   },
   pickFile:()=>$('impfile').click(),
@@ -558,7 +1156,9 @@ const act={
       }
     }
     if(!save()){db=prev;toast('Could not save','Storage is full — nothing was changed.',1);return}
-    const s=pending.stats;pending=null;
+    const s=pending.stats,fname=pending.name||'file',u=currentUser();
+    if(u)logEvent({type:'import',person:u.name,personId:u.id,role:u.role,target:fname,action:'imported',note:`Merged ${plural(s.pallets,'pallet')} · ${plural(s.items,'item')}`});
+    pending=null;
     closeSheet('pvmodal');render();
     toast('Data merged',`${plural(s.pallets,'pallet')} · ${plural(s.items,'item')} · ${s.units} total qty`);
   },
@@ -573,12 +1173,71 @@ const act={
     const prev=db;
     db={pallets:pending.pallets,times:pending.times||{}};
     if(!save()){db=prev;toast('Could not save','Storage is full — nothing was changed.',1);return}
-    const s=pending.stats;pending=null;
+    const s=pending.stats,fname=pending.name||'file',u=currentUser();
+    if(u)logEvent({type:'import',person:u.name,personId:u.id,role:u.role,target:fname,action:'imported',note:`Replaced all data · ${plural(s.pallets,'pallet')} · ${plural(s.items,'item')}`});
+    pending=null;
     if(cur!==null&&!db.pallets[cur]){cur=null;stopScan()}
     closeSheet('pvmodal');render();
     toast('Data replaced',`${plural(s.pallets,'pallet')} · ${plural(s.items,'item')} · ${s.units} total qty`);
   },
-  pvClose:()=>{pending=null;resetReplace();closeSheet('pvmodal')}
+  pvClose:()=>{pending=null;resetReplace();closeSheet('pvmodal')},
+  account:()=>openAccount(),
+  acctClose:()=>closeAccount(),
+  acctBack:()=>{acctView='account';drawAccount()},
+  acctUsers:()=>{if(!isAdmin())return;acctView='users';drawAccount()},
+  acctActivity:()=>{acctView='activity';drawAccount()},
+  approveReq:p=>{if(!isAdmin())return;approveId=p;approveRole='Operator';acctView='approve';drawAccount()},
+  rejectReq:p=>{if(!isAdmin())return;rejectId=p;acctView='reject';drawAccount()},
+  pickRole:p=>{approveRole=p;drawAccount()},
+  confirmApprove:()=>{
+    const r=findReq(approveId),u=currentUser();
+    if(!r||!u||u.role!=='Admin'||r.status!=='pending'){acctView='users';drawAccount();return}
+    const role=approveRole||'Operator';
+    r.status='approved';r.decidedBy=u.name;r.decidedAt=Date.now();r.role=role;
+    auth.users.push({id:'u'+(++auth.seq),requestId:r.id,name:r.name,email:r.email,employeeId:r.employeeId||'',role,status:'invited',lastLogin:null,approvedBy:u.name,approvedAt:Date.now()});
+    logEvent({kind:'access',type:'approve',person:u.name,personId:u.id,role:u.role,target:r.name,action:'approved access for',note:`Role: ${role} · invite sent`});
+    saveAuth();
+    acctView='users';drawAccount();
+    toast('Request approved',`Invite sent to ${r.email} (demo).`);
+  },
+  confirmReject:()=>{
+    const r=findReq(rejectId),u=currentUser();
+    if(!r||!u||u.role!=='Admin'||r.status!=='pending'){acctView='users';drawAccount();return}
+    const reason=($('rejReason')&&$('rejReason').value||'').trim();
+    r.status='rejected';r.decidedBy=u.name;r.decidedAt=Date.now();r.reason=reason;
+    logEvent({kind:'access',type:'reject',person:u.name,personId:u.id,role:u.role,target:r.name,action:'rejected access for',note:reason?`Reason: ${reason}`:'No reason given'});
+    saveAuth();
+    acctView='users';drawAccount();
+    toast('Request rejected','The requester was notified (demo).');
+  },
+  toggleUser:p=>{
+    const x=findUser(p),u=currentUser();
+    if(!x||!u||u.role!=='Admin')return;
+    if(x.id===u.id){toast('Not allowed','You cannot deactivate your own account.',1);return}
+    if(x.status==='deactivated'){
+      x.status=x.lastLogin?'active':'invited';delete x.deactivatedBy;delete x.deactivatedAt;
+      logEvent({kind:'access',type:'reactivate',person:u.name,personId:u.id,role:u.role,target:x.name,action:'reactivated',note:'Sign-in restored'});
+      toast('Account reactivated',`${x.name} can sign in again.`);
+    }else{
+      if(x.role==='Admin'&&activeAdmins()===1){toast('Last admin protected','Promote another admin first.',1);return}
+      x.status='deactivated';x.deactivatedBy=u.name;x.deactivatedAt=Date.now();
+      logEvent({kind:'access',type:'deactivate',person:u.name,personId:u.id,role:u.role,target:x.name,action:'deactivated',note:'Login blocked · scan history kept'});
+      toast('Account deactivated',`${x.name} can no longer sign in.`);
+    }
+    saveAuth();drawAccount();
+  },
+  signOut:()=>signOut(),
+  exportActivity:()=>{
+    const u=currentUser();
+    if(!u||u.role!=='Admin')return;
+    const list=visibleActivity().slice().sort((a,b)=>a.at-b.at);
+    const rows=[['When','Kind','Type','Person','Role','Pallet','Target','Action','Note']];
+    list.forEach(e=>rows.push([fmtTs(e.at),e.kind,e.type,e.person,e.role,e.pallet||'',e.target||'',e.action,e.note||'']));
+    download('pallettrack_activity_'+stamp()+'.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+    logEvent({kind:'access',type:'export',person:u.name,personId:u.id,role:u.role,target:'activity log',action:'exported',note:'CSV · '+plural(list.length,'event')});
+    saveAuth();drawAccount();
+    toast('CSV exported','Activity log saved to your downloads.');
+  }
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.p,b.dataset.c)});
 $('ilist').addEventListener('change',e=>{if(e.target.dataset.c)setQty(e.target.dataset.c,parseInt(e.target.value,10))});
@@ -603,7 +1262,7 @@ $('impfile').addEventListener('change',async e=>{
     const text=await f.text();
     const kind=/\.csv$/i.test(f.name)?'csv':/\.json$/i.test(f.name)?'json':(/^\s*[{[]/.test(text)?'json':'csv');
     const res=kind==='csv'?csvImport(text):jsonImport(text);
-    pending=res;
+    res.name=f.name;pending=res;
     $('pvtitle').textContent=kind==='csv'?'Import CSV':'Restore backup';
     $('pvfile').textContent=f.name;
     $('pvp').textContent=res.stats.pallets;$('pvi').textContent=res.stats.items;$('pvu').textContent=res.stats.units;
@@ -613,10 +1272,37 @@ $('impfile').addEventListener('change',async e=>{
 });
 $('datamodal').addEventListener('click',e=>{if(e.target===$('datamodal'))act.dataClose()});
 $('pvmodal').addEventListener('click',e=>{if(e.target===$('pvmodal'))act.pvClose()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pvmodal').hidden)act.pvClose();else if(!$('datamodal').hidden)act.dataClose()});
+$('amodal').addEventListener('click',e=>{if(e.target===$('amodal'))act.acctClose()});
+document.addEventListener('change',e=>{
+  const id=e.target&&e.target.dataset&&e.target.dataset.rolefor;
+  if(!id)return;
+  const x=findUser(id),u=currentUser();
+  if(!x||!u||u.role!=='Admin'){drawAccount();return}
+  const role=e.target.value;
+  if(role===x.role)return;
+  if(x.role==='Admin'&&role!=='Admin'&&activeAdmins()===1){toast('Last admin protected','Promote another user to Admin first.',1);drawAccount();return}
+  const old=x.role;x.role=role;
+  logEvent({kind:'access',type:'role',person:u.name,personId:u.id,role:u.role,target:x.name,action:'changed role for',note:`${old} → ${role}`});
+  saveAuth();
+  if(x.id===u.id)applyRole();
+  drawAccount();
+  toast('Role updated',`${x.name} is now ${role}.`);
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('amodal').hidden)act.acctClose();else if(!$('pvmodal').hidden)act.pvClose();else if(!$('datamodal').hidden)act.dataClose()});
 addEventListener('resize',watchVf);
 addEventListener('orientationchange',watchVf);
-render();
+let persistTried=false;
+function requestPersistence(){
+  try{
+    const s=navigator.storage;
+    if(!s||!s.persist)return;
+    Promise.resolve(s.persisted?s.persisted():false).then(p=>{if(!p&&!persistTried){persistTried=true;return s.persist()}}).catch(()=>{});
+  }catch(e){}
+}
+requestPersistence();
+document.addEventListener('pointerdown',requestPersistence,{once:true});
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+if(currentUser())enterApp();else renderAuthScreen();
 
 </script>
 </body></html>
