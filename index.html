@@ -181,9 +181,6 @@ textarea.a-inp{min-height:88px;padding:12px 14px;resize:vertical;font:inherit;co
 .a-altlink button{color:var(--acc);font-weight:800;text-decoration:underline}
 .btn.primary{background:var(--acc);color:#fff;box-shadow:0 6px 16px rgba(15,123,95,.22)}
 .btn.danger{background:#B42318;color:#fff}
-.a-accts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.a-acctbtn{display:flex;justify-content:space-between;gap:10px;background:#F7F8FA;border-radius:12px;padding:11px 12px;font-size:13px;font-weight:700;text-align:left;width:100%}
-.a-acctbtn span{color:var(--mut);font-weight:600;text-align:right}
 .a-status{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:26px 20px;text-align:center;margin-top:16px}
 .a-statusico{width:64px;height:64px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;margin:0 auto 14px}
 .a-statusico svg{width:30px;height:30px}
@@ -708,10 +705,6 @@ async function checkPw(u,pw){
 
 let authView='login',authErr='',authEmail='',inviteId=null,waitId=null,reqForm={name:'',email:'',employeeId:''};
 function authBrand(){return `<div class="a-brand"><img src="favicon.svg" alt=""><b>PalletTrack</b></div>`}
-function demoAccounts(){
-  const users=auth.users.length?auth.users:configUsers().map((u,i)=>({...u,id:'d'+(i+1)}));
-  return users.slice(0,6).map(u=>({email:u.email,label:u.status==='deactivated'?'Deactivated':u.status==='invited'?'Invited':u.role}));
-}
 function loginView(){
   return `${authBrand()}
   <div class="a-hero"><div class="a-eyebrow">Warehouse inventory</div><h1>Sign in</h1><p class="a-sub">Approved accounts sign in here. Access is controlled by an admin.</p></div>
@@ -723,10 +716,6 @@ function loginView(){
       <div class="a-note">Demo: seed accounts use password <b>demo-pass</b>. Invited accounts choose their own on first sign-in.</div>
       <button class="btn primary" type="submit">Sign in</button>
     </form>
-    <p class="a-lab" style="margin:16px 0 6px">Demo accounts</p>
-    <div class="a-accts">
-      ${demoAccounts().map(a=>`<button type="button" class="a-acctbtn" data-auth="fillLogin" data-email="${esc(a.email)}"><b>${esc(a.email)}</b><span>${esc(a.label)}</span></button>`).join('')}
-    </div>
     <p class="a-altlink">Need an account? <button type="button" data-auth="goRequest">Request access</button></p>
   </div>`;
 }
@@ -816,7 +805,6 @@ function setPwView(u){
   </div>`;
 }
 const authActions={
-  fillLogin:d=>{authEmail=d.email||'';authErr='';renderAuthScreen()},
   goLogin:d=>{authView='login';authErr='';inviteId=null;if(d&&d.email)authEmail=d.email;renderAuthScreen()},
   goRequest:()=>{authView='request';authErr='';renderAuthScreen()},
   tryAgain:()=>{
