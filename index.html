@@ -74,6 +74,17 @@ section{display:flex;flex-direction:column;gap:14px}
 #addmsg.show{opacity:1;transform:none}#addmsg.err::before{background:#F87171}
 #addmsg b{display:block;font-weight:700}#addmsg span{font-size:13px;color:#B7C0CC}
 .vf{position:relative;aspect-ratio:1;background:#0A0F14;border-radius:22px;overflow:hidden}
+body.scanmode{overflow:hidden}
+body.scanmode #appmain{height:calc(100vh - var(--hdr,66px));height:calc(100dvh - var(--hdr,66px));padding-bottom:calc(96px + var(--sab));display:flex;flex-direction:column;overflow:hidden}
+body.scanmode #detail{flex:1;min-height:0;gap:10px}
+body.scanmode #detail>.vf{flex:none;aspect-ratio:auto;height:clamp(180px,34vh,300px)}
+body.scanmode #ilist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.scanmode #delbtn{display:none}
+@media (max-height:540px){
+body.scanmode #detail{gap:6px}
+body.scanmode #detail>#dstat{display:none}
+body.scanmode #detail>.vf{height:clamp(120px,26vh,200px)}
+}
 #reader{position:absolute!important;inset:0;border:0!important}#reader video{width:100%!important;height:100%!important;object-fit:cover}
 #scanok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:rgba(15,123,95,.96);color:#fff;border-radius:20px;padding:16px 24px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 12px 32px rgba(0,0,0,.4);pointer-events:none;text-align:center;max-width:86%}
 #scanok svg{width:36px;height:36px}
@@ -386,7 +397,7 @@ function render(flash,bump,isNew){
     const it=db.pallets[cur]||{},cs=Object.keys(it);
     $('dstat').textContent=`${plural(cs.length,'item')}, ${sum(it)} total qty`;
     $('ilist').innerHTML=cs.length?cs.map((c,i)=>{const ts=db.times[cur]&&db.times[cur][c];return `<li class="irow${c===flash?' flash':''}${c===flash&&isNew?' new':''}" data-row="${esc(c)}"><span class="idx">${i+1}</span><span class="iinfo"><b class="code">${esc(c)}</b>${ts?`<small class="ts">${fmtTs(ts)}</small>`:''}</span><div class="step"><button data-a="dec" data-c="${esc(c)}" aria-label="Decrease ${esc(c)}">−</button><input class="${c===bump?'bump':''}" type="number" inputmode="numeric" min="1" value="${it[c]}" data-c="${esc(c)}" aria-label="Quantity of ${esc(c)}"><button data-a="inc" data-c="${esc(c)}" aria-label="Increase ${esc(c)}">+</button></div><button class="x" data-a="del" data-c="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></li>`}).join(''):'<li class="empty">Nothing scanned yet. Tap Scan, or type a code.</li>';
-    const f=document.querySelector('.flash');if(f)f.scrollIntoView({block:'nearest'});
+    const f=document.querySelector('.flash');if(f){if(document.body.classList.contains('scanmode')){const l=$('ilist'),r=f.getBoundingClientRect(),lr=l.getBoundingClientRect();if(r.bottom>lr.bottom)l.scrollTop+=r.bottom-lr.bottom;else if(r.top<lr.top)l.scrollTop-=lr.top-r.top}else f.scrollIntoView({block:'nearest'})}
   }
 }
 
@@ -439,6 +450,8 @@ function cameraHint(e){
 async function startScan(){
   primeAudio();
   const seq=++scanSeq;
+  document.documentElement.style.setProperty('--hdr',$('topbar').offsetHeight+'px');
+  document.body.classList.add('scanmode');window.scrollTo(0,0);
   $('vf').hidden=false;
   const qrbox=(w,h)=>{const s=Math.floor(Math.min(w,h)*.8);return{width:s,height:s}};
   const configs=[
@@ -454,7 +467,7 @@ async function startScan(){
     }catch(e){lastErr=e;console.warn('PalletTrack: camera start failed',e);inst=null;if(seq!==scanSeq){$('vf').hidden=true;return}}
   }
   if(!inst){
-    scanning=false;$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
+    scanning=false;document.body.classList.remove('scanmode');$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
     toast('Camera unavailable',cameraHint(lastErr),1);
     return;
   }
@@ -477,7 +490,7 @@ async function startScan(){
 async function stopScan(){
   ++scanSeq;clearTimeout(resizeTimer);restarting=false;
   const inst=qr;qr=null;
-  scanning=false;$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
+  scanning=false;document.body.classList.remove('scanmode');$('vf').hidden=true;$('scanbtn').textContent='Scan';$('scanbtn').classList.remove('stop');
   if(inst){try{await inst.stop();inst.clear()}catch(e){}}
 }
 async function restartScan(){
