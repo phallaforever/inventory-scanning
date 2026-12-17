@@ -1,10 +1,11 @@
-const VERSION = 'pallettrack-v5';
+const VERSION = 'pallettrack-v9';
 const CORE = 'pallettrack-core-' + VERSION;
 const EXTRA = 'pallettrack-extra-' + VERSION;
 const CORE_ASSETS = [
   './',
   './index.html',
   './users.config.js',
+  './items.config.js',
   './manifest.webmanifest',
   './favicon.ico',
   './favicon.svg',
@@ -20,7 +21,7 @@ const CDN_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.16/dist/zbar.wasm',
   'https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.24/dist/index.js'
 ];
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+Khmer:wght@500;600;700;800&display=swap';
 
 async function addAll(cache, urls) {
   await Promise.all(urls.map(url => cache.add(url).catch(() => {})));

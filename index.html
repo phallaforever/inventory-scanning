@@ -13,15 +13,16 @@
 <meta name="apple-mobile-web-app-title" content="PalletTrack">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+Khmer:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.16/dist/index.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.24/dist/index.js"></script>
 <script src="users.config.js"></script>
+<script src="items.config.js"></script>
 <style>
 :root{--bg:#F4F5F7;--ink:#111827;--mut:#6B7280;--line:#ECEEF1;--acc:#0F7B5F;--soft:#E3F4EE;--sh:0 1px 2px rgba(16,24,40,.05);--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;touch-action:manipulation}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 Manrope,'Noto Sans Khmer',system-ui,sans-serif;font-variant-numeric:tabular-nums;touch-action:manipulation}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 input{font:inherit;font-size:16px!important;color:var(--ink);min-width:0}
@@ -53,6 +54,18 @@ section{display:flex;flex-direction:column;gap:14px}
 .prow b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
 .prow .qty{text-align:right}.prow .qty small{display:block}
 .prow i{font-style:normal;font-size:22px;color:#B6BCC6}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 16px 10px 20px;text-align:left}
+.mrow+.mrow{box-shadow:inset 0 1px 0 var(--line)}
+button.mrow:active{background:#F7F8FA}
+.mrow .mcode{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .mdesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px;line-height:1.5;color:#4B5563;font-weight:600;margin-top:3px;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.mrow .muom{flex:none;width:56px;text-align:right;font-size:13px;font-weight:800;color:#4B5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mchev{font-style:normal;font-size:22px;line-height:1;color:#B6BCC6;flex:none;width:10px;text-align:right}
+.mcols{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 0 20px;margin-bottom:-6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.mcols.editable{padding-right:38px}
+.mcols span:last-child{flex:none;width:56px;text-align:right}
+.csuf{color:var(--acc)}
+.dtag{display:inline-block;background:#EDEFF2;color:#374151;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;margin-right:2px}
 .searchwrap{position:relative}
 .ilist{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:25;display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(16,24,40,.18);max-height:min(60vh,480px);max-height:min(60dvh,480px);overflow-y:auto;overscroll-behavior:contain;padding:6px}
 .ilist[hidden]{display:none}
@@ -60,8 +73,10 @@ section{display:flex;flex-direction:column;gap:14px}
 .ires{padding:10px 8px}
 .ires+.ires{box-shadow:inset 0 1px 0 var(--line)}
 .ihead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ihmain{min-width:0}
 .ihead b{font-size:20px;font-weight:800;letter-spacing:-.01em;word-break:break-all}
-.ihead span{font-size:13px;color:var(--mut);font-weight:600;flex:none}
+.idesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13.5px;line-height:1.5;color:#4B5563;font-weight:600;margin-top:3px;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.ihead>span{font-size:13px;color:var(--mut);font-weight:600;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{display:flex;align-items:center;gap:8px;background:#F2F6F4;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
 .chips button b{background:var(--acc);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:800}
@@ -89,21 +104,25 @@ body.scanmode #detail>.vf{height:clamp(120px,26vh,200px)}
 #scanok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:rgba(15,123,95,.96);color:#fff;border-radius:20px;padding:16px 24px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 12px 32px rgba(0,0,0,.4);pointer-events:none;text-align:center;max-width:86%}
 #scanok svg{width:36px;height:36px}
 #scanok b{font-size:20px;font-weight:800;letter-spacing:.02em;word-break:break-all}
+#scanok b .csuf{color:#A7F3D0}
+#scanok #okdesc{color:#fff;font-size:15px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#scanok #okdesc .dtag{background:rgba(255,255,255,.2);color:#fff;font-size:12px}
 #scanok small{color:rgba(255,255,255,.85);font-size:13px;font-weight:600}
 #scanok.show{animation:okpop .3s cubic-bezier(.2,.9,.3,1.35)}
 #scanok.out{animation:okout .28s ease forwards}
 @keyframes okpop{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
 @keyframes okout{to{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
-.irow{display:flex;align-items:center;gap:8px;min-height:72px;padding:0 8px 0 20px}
-.irow .idx{flex:none;min-width:22px;text-align:right;color:#9AA1AC;font-size:14px;font-weight:800}
+.irow{display:flex;align-items:center;gap:8px;min-height:72px;padding:8px 8px 8px 20px}
+.irow .idx{flex:none;min-width:22px;text-align:right;color:#6B7280;font-size:14px;font-weight:800}
 .iinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .code{font-size:20px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px;line-height:1.45;color:#4B5563;font-weight:600;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
 .ts{font-size:12px;line-height:1.2;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step{display:flex;align-items:center;background:#F1F3F5;border-radius:999px;padding:3px}
 .step button{width:40px;height:40px;border-radius:50%;font-size:22px;font-weight:700}
 .step button:active{background:#fff}
 .step input{width:42px;height:40px;text-align:center;border:0;background:none;font-weight:800;font-size:18px!important;-moz-appearance:textfield}
-.x{width:44px;height:44px;color:#9AA1AC;font-size:16px}
+.x{width:44px;height:44px;color:#6B7280;font-size:16px}
 .flash{animation:fl .9s ease-out}@keyframes fl{from{background:var(--soft)}to{background:transparent}}
 .link{text-decoration:underline;font-weight:600;min-height:44px;align-self:center;color:var(--mut)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:24px 16px calc(14px + var(--sab));background:linear-gradient(to top,var(--bg) 62%,rgba(244,245,247,0))}
@@ -117,6 +136,8 @@ body.scanmode #detail>.vf{height:clamp(120px,26vh,200px)}
 .btn.alt{background:#F1F3F5;color:var(--ink)}
 .field{width:100%;height:56px;border:0;border-radius:16px;padding:0 16px;background:#F1F3F5;font-weight:800;font-size:22px!important;text-transform:uppercase}
 .field:focus{outline:2px solid var(--acc)}
+.field[readonly]{color:var(--mut)}
+.field.descfield{font-size:16px!important;font-weight:600;text-transform:none}
 #toast{position:fixed;z-index:70;left:16px;right:16px;top:calc(72px + var(--sat));max-width:488px;margin:auto;background:var(--ink);color:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 12px 28px rgba(17,24,39,.3);opacity:0;transform:translateY(-10px);transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.3,1.25);pointer-events:none;display:flex;gap:12px;align-items:center}
 #toast::before{content:'';width:10px;height:10px;border-radius:50%;background:#34D399;flex:none}
 #toast.show{opacity:1;transform:none}#toast.err::before{background:#F87171}
@@ -161,7 +182,7 @@ button,.round{transition:transform .12s ease,background-color .15s}
 .statsm b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .statsm small{font-size:12px}
 .btn.armed{background:#FEE2E2;color:#B42318}
-#datamodal .sheet,#pvmodal .sheet{max-height:calc(100vh - 24px);overflow:auto}
+#datamodal .sheet,#pvmodal .sheet,#itemmodal .sheet{max-height:calc(100vh - 24px);overflow:auto}
 @media (max-width:380px){
 .irow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"idx info x" ". step step";column-gap:8px;row-gap:2px;padding:8px 8px 8px 14px;align-items:center}
 .irow .idx{grid-area:idx;align-self:start;padding-top:5px}
@@ -248,10 +269,11 @@ textarea.a-inp{min-height:88px;padding:12px 14px;resize:vertical;font:inherit;co
 <body>
 <div id="authscreen" hidden><div class="authwrap" id="authwrap"></div></div>
 <header id="topbar" hidden><div class="in">
-  <button id="back" class="ib" data-a="back" aria-label="Back to pallets" hidden><svg fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="back" class="ib" data-a="back" aria-label="Back to pallets" title="Back" hidden><svg fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <h1 id="title">Pallets</h1>
-  <button id="databtn" class="ib" data-a="data" aria-label="Data and backup"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></button>
-  <button id="acctbtn" class="ib avabtn" data-a="account" aria-label="Account"><span id="avain">?</span></button>
+  <button id="databtn" class="ib" data-a="data" aria-label="Data and backup" title="Data and backup"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></button>
+  <button id="itembtn" class="ib" data-a="openItems" aria-label="Item master" title="Item master"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg></button>
+  <button id="acctbtn" class="ib avabtn" data-a="account" aria-label="Account" title="Account"><span id="avain">?</span></button>
 </div></header>
 <div id="toast" role="status"><div><b id="tt"></b><span id="tm"></span></div></div>
 
@@ -267,11 +289,20 @@ textarea.a-inp{min-height:88px;padding:12px 14px;resize:vertical;font:inherit;co
 
 <section id="detail" hidden>
   <p id="dstat" style="color:var(--mut);font-weight:600;margin-top:-4px"></p>
-  <div id="vf" class="vf" hidden><div id="reader"></div><div id="scanok" role="status" hidden><svg fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6"/></svg><b id="okcode"></b><small id="okmsg">Scan successful</small></div></div>
+  <div id="vf" class="vf" hidden><div id="reader"></div><div id="scanok" role="status" hidden><svg fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6"/></svg><b id="okcode"></b><span id="okdesc" hidden></span><small id="okmsg">Scan successful</small></div></div>
   <div id="filedec" hidden></div>
   <div class="add"><input id="code" type="text" autocapitalize="characters" autocomplete="off" placeholder="Type or scan an item code" aria-label="Item code"><button data-a="add">Add</button><div id="addmsg" role="status"><div><b id="amt"></b><span id="ams"></span></div></div></div>
   <ul id="ilist" class="list"></ul>
   <button id="delbtn" class="link" data-a="delete">Delete pallet</button>
+</section>
+
+<section id="itemsview" hidden>
+  <p id="istat" style="color:var(--mut);font-weight:600;margin-top:-4px"></p>
+  <div class="searchwrap">
+  <label class="search"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="itemsearch" type="search" placeholder="Search item code, description or Uom" aria-label="Search item master"></label>
+  </div>
+  <div id="icols" class="mcols" aria-hidden="true"><span>Item / description</span><span>Uom</span></div>
+  <div id="itemlist" class="list"></div>
 </section>
 </main>
 
@@ -280,6 +311,7 @@ textarea.a-inp{min-height:88px;padding:12px 14px;resize:vertical;font:inherit;co
   <button id="scanbtn" class="pill" data-a="scan">Scan</button>
   <label class="round" aria-label="Scan from a photo"><svg fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.9a2 2 0 001.7-.9l.8-1.2A2 2 0 0110.1 4h3.8a2 2 0 011.7.9l.8 1.2a2 2 0 001.7.9H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
 </div></div>
+<div id="bar-items" class="bar" hidden><div><button class="pill" data-a="newItem"><svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add item</button></div></div>
 
 <div id="modal" class="modal" hidden><div class="sheet">
   <h2>New pallet</h2>
@@ -288,17 +320,31 @@ textarea.a-inp{min-height:88px;padding:12px 14px;resize:vertical;font:inherit;co
   <button class="btn alt" data-a="close">Cancel</button>
 </div></div>
 
+<div id="itemmodal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="itemtitle">
+  <h2 id="itemtitle">Add item</h2>
+  <label><small style="display:block;margin-bottom:6px">Item code</small><input id="itemcode" class="field" type="text" autocapitalize="characters" autocomplete="off" placeholder="e.g. A001"></label>
+  <label><small style="display:block;margin-bottom:6px">Description</small><input id="itemdesc" class="field descfield" type="text" autocomplete="off" placeholder="e.g. Stainless Steel Bolt M8"></label>
+  <label><small style="display:block;margin-bottom:6px">Uom</small><input id="itemuom" class="field" type="text" autocapitalize="characters" autocomplete="off" placeholder="e.g. PCS"></label>
+  <button class="btn" style="background:var(--acc)" data-a="saveItem">Save item</button>
+  <button class="btn alt" id="itemdelbtn" data-a="deleteItem" hidden>Delete item</button>
+  <button class="btn alt" data-a="itemClose">Cancel</button>
+</div></div>
+
 <div id="datamodal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="datatitle">
   <h2 id="datatitle">Data</h2>
   <div class="dlist">
     <button class="drow" data-a="csv"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg></span><span class="grow"><b>Export CSV</b><small>Pallet, item, qty, time</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button class="drow" data-a="backup"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></span><span class="grow"><b>Back up JSON</b><small>Full data backup</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button class="drow" data-a="pickFile"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 8l5-5 5 5M12 3v12"/></svg></span><span class="grow"><b>Restore or import</b><small>JSON or CSV file</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button class="drow" data-a="pickItems"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 8l5-5 5 5M12 3v12"/></svg></span><span class="grow"><b>Import item list</b><small>CSV or JSON: item code, description, Uom</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button class="drow" data-a="exportItems"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg></span><span class="grow"><b>Export item list</b><small>Item codes, descriptions and Uom CSV</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button class="drow" data-a="openItems"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg></span><span class="grow"><b>Item master</b><small>View and edit item descriptions</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button id="clearalldata" class="drow danger" data-a="clearAll"><span class="dico"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 002 2h6a2 2 0 002-2l1-13M9 7V4a2 2 0 012-2h2a2 2 0 012 2v3"/></svg></span><span class="grow"><b>Clear all data</b><small>Remove every pallet and item</small></span><i class="chev" aria-hidden="true">›</i></button>
   </div>
   <button class="btn alt" data-a="dataClose">Cancel</button>
 </div></div>
 <input type="file" id="impfile" accept=".json,.csv,application/json,text/csv" hidden>
+<input type="file" id="impitems" accept=".json,.csv,application/json,text/csv" hidden>
 
 <div id="pvmodal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pvtitle">
   <h2 id="pvtitle">Restore backup</h2>
@@ -329,6 +375,39 @@ const norm=v=>String(v==null?'':v).trim().toUpperCase();
 const qty=v=>{const s=String(v==null?'':v).trim();if(!/^\d+$/.test(s))return null;const n=Number(s);return Number.isSafeInteger(n)&&n>=1?n:null};
 const badKey=k=>['__PROTO__','PROTOTYPE','CONSTRUCTOR'].includes(String(k).toUpperCase());
 const okKey=k=>!!k&&!badKey(k);
+const ITEMS_KEY='pallettrack_items_v1',ITEMS_DEL_KEY='pallettrack_items_removed_v1';
+const itemUom=v=>v&&typeof v==='object'&&!Array.isArray(v)?(v.uom??v.unit??v.units??v.unitOfMeasure??v.unit_of_measure??v.measure):undefined;
+function normItems(src){
+  const out={};
+  const put=(code,desc,uom)=>{
+    const c=norm(code),d=String(desc==null?'':desc).trim(),u=norm(uom);
+    if(!okKey(c)||!d)return;
+    out[c]={description:d,uom:u};
+  };
+  if(Array.isArray(src)){
+    for(const it of src){
+      if(!it||typeof it!=='object')continue;
+      put(it.code??it.item??it.itemCode??it.sku??it.barcode??it.id,it.description??it.desc??it.name??it.title??it.detail,itemUom(it));
+    }
+  }else if(src&&typeof src==='object'){
+    for(const k of Object.keys(src)){
+      const v=src[k];
+      if(v&&typeof v==='object'&&!Array.isArray(v))put(k,v.description??v.desc??v.name??v.title??v.detail,itemUom(v));
+      else put(k,v,'');
+    }
+  }
+  return out;
+}
+const configItems=normItems(window.PALLETTRACK_ITEMS);
+let savedItems={};try{savedItems=normItems(JSON.parse(localStorage.getItem(ITEMS_KEY)))}catch(e){}
+let removedItems=new Set();try{const r=JSON.parse(localStorage.getItem(ITEMS_DEL_KEY));if(Array.isArray(r))r.forEach(v=>{const c=norm(v);if(okKey(c))removedItems.add(c)})}catch(e){}
+const rebuildItems=()=>{const out={};for(const k of Object.keys(configItems))if(!removedItems.has(k))out[k]=configItems[k];for(const k of Object.keys(savedItems))if(!removedItems.has(k))out[k]=savedItems[k];return out};
+let items=rebuildItems();
+const saveItems=()=>{try{if(Object.keys(savedItems).length)localStorage.setItem(ITEMS_KEY,JSON.stringify(savedItems));else localStorage.removeItem(ITEMS_KEY);if(removedItems.size)localStorage.setItem(ITEMS_DEL_KEY,JSON.stringify([...removedItems]));else localStorage.removeItem(ITEMS_DEL_KEY);return true}catch(e){return false}};
+const itemDesc=c=>{const v=items[norm(c)];return v?v.description:''};
+const KHMER=/[\u1780-\u17FF]/;
+const codeHtml=c=>{const s=String(c==null?'':c),m=s.match(/^(.*?)(-\d{1,3}(?:\/\d{1,3})?)$/);return m&&m[1]?`${esc(m[1])}<span class="csuf">${esc(m[2])}</span>`:esc(s)};
+const descHtml=d=>{const s=String(d==null?'':d),m=KHMER.test(s)&&s.match(/^([A-Za-z0-9][A-Za-z0-9._\/-]*\d[A-Za-z0-9._\/-]*)\s+([\s\S]+)$/);return m?`<span class="dtag">${esc(m[1])}</span> ${esc(m[2])}`:esc(s)};
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const csvCell=v=>{const s=String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const tsParse=v=>{
@@ -341,7 +420,7 @@ const tsParse=v=>{
 };
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let prevT=[],wasHome=true,modalTimer;
+let prevT=[],wasView='home',modalTimer;
 function tween(el,from,to,ms=500){
   if(RM||from===to)return;
   const t0=performance.now();
@@ -350,7 +429,7 @@ function tween(el,from,to,ms=500){
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const fmtTs=ts=>{if(!ts)return '';const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
-let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,at,delTimer,okTimer,scanSeq=0,lastVf={w:0,h:0},resizeTimer,restarting=false,searchTimer,lastIH='',lastPH='';
+let cur=null,qr=null,scanning=false,last={c:'',t:0},tt,at,delTimer,okTimer,scanSeq=0,lastVf={w:0,h:0},resizeTimer,restarting=false,searchTimer,lastIH='',lastPH='',showItems=false,editingItem=null,itemDelArmed=false,itemDelTimer;
 
 function toast(t,m,err){const e=$('toast');$('tt').textContent=t;$('tm').textContent=m;e.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2800);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
 function addToast(t,m,err){const e=$('addmsg');$('amt').textContent=t;$('ams').textContent=m;e.className='show'+(err?' err':'');clearTimeout(at);at=setTimeout(()=>e.className='',2400);try{navigator.vibrate&&navigator.vibrate(err?[70,50,70]:30)}catch(x){}}
@@ -360,7 +439,9 @@ function primeAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioCon
 function beep(freq=880){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=freq;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.2);o.start();o.stop(ac.currentTime+.21)}catch(e){}}
 function showScanOk(c,dup){
   const el=$('scanok');clearTimeout(okTimer);
-  $('okcode').textContent=c;$('okmsg').textContent=dup?'Scan successful · qty +1':'Scan successful · new item';
+  const d=itemDesc(c);
+  $('okcode').innerHTML=codeHtml(c);$('okdesc').innerHTML=d?descHtml(d):'';$('okdesc').hidden=!d;
+  $('okmsg').textContent=dup?'Scan successful · qty +1':'Scan successful · new item';
   el.hidden=false;el.classList.remove('out');void el.offsetWidth;el.classList.add('show');
   okTimer=setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('show','out')},300)},1500);
 }
@@ -369,23 +450,40 @@ function syncClear(){$('searchclear').hidden=!$('search').value}
 function paintResults(){
   syncClear();
   const ids=Object.keys(db.pallets).sort(nat),q=$('search').value.trim().toUpperCase();
-  const vis=ids.filter(p=>!q||p.includes(q)||Object.keys(db.pallets[p]).some(c=>c.includes(q)));
-  const hits={};if(q)for(const p of ids)for(const c in db.pallets[p])if(c.includes(q))(hits[c]=hits[c]||[]).push(p);
+  const match=c=>c.includes(q)||itemDesc(c).toUpperCase().includes(q);
+  const vis=ids.filter(p=>!q||p.includes(q)||Object.keys(db.pallets[p]).some(match));
+  const hits={};if(q)for(const p of ids)for(const c in db.pallets[p])if(match(c))(hits[c]=hits[c]||[]).push(p);
   const hc=Object.keys(hits).sort(nat);
   const ih=hc.length?'<p class="sh">Items</p>'+hc.map(c=>{
-    const ps=hits[c].sort(nat),tot=ps.reduce((a,p)=>a+db.pallets[p][c],0);
-    return `<div class="ires"><div class="ihead"><b>${esc(c)}</b><span>total ${tot}</span></div><div class="chips">${ps.map(p=>`<button data-a="open" data-p="${esc(p)}">Pallet ${esc(p)}<b>${db.pallets[p][c]}</b></button>`).join('')}</div></div>`;
+    const ps=hits[c].sort(nat),tot=ps.reduce((a,p)=>a+db.pallets[p][c],0),d=itemDesc(c);
+    return `<div class="ires"><div class="ihead"><div class="ihmain"><b>${codeHtml(c)}</b>${d?`<small class="idesc">${descHtml(d)}</small>`:''}</div><span>total ${tot}</span></div><div class="chips">${ps.map(p=>`<button data-a="open" data-p="${esc(p)}">Pallet ${esc(p)}<b>${db.pallets[p][c]}</b></button>`).join('')}</div></div>`;
   }).join(''):'';
   const is=$('isearch');is.hidden=!hc.length;if(ih!==lastIH){is.innerHTML=ih;lastIH=ih}
   const ph=vis.length?vis.map(p=>`<button class="prow" data-a="open" data-p="${esc(p)}"><span class="grow"><b>${esc(p)}</b><small>${plural(Object.keys(db.pallets[p]).length,'item')}</small></span><span class="qty"><b>${sum(db.pallets[p])}</b><small>total qty</small></span><i>›</i></button>`).join(''):`<p class="empty">${ids.length?'No pallets or items match your search.':'No pallets yet. Tap New pallet.'}</p>`;
   const pl=$('plist');pl.hidden=!!hc.length;if(ph!==lastPH){pl.innerHTML=ph;lastPH=ph}
 }
 
+function paintItems(){
+  const all=Object.keys(items).sort(nat),q=($('itemsearch').value||'').trim().toUpperCase(),canEdit=isSupervisor();
+  const cs=all.filter(c=>!q||c.includes(q)||items[c].description.toUpperCase().includes(q)||items[c].uom.toUpperCase().includes(q));
+  $('istat').textContent=`${plural(all.length,'item')} in the item master`;
+  $('icols').classList.toggle('editable',canEdit);
+  $('itemlist').innerHTML=cs.length?cs.map(c=>{
+    const d=items[c].description,u=items[c].uom;
+    const inner=`<span class="grow"><b class="mcode">${codeHtml(c)}</b><small class="mdesc" title="${esc(d)}">${descHtml(d)}</small></span><span class="muom">${u?esc(u):'—'}</span>${canEdit?'<i class="mchev" aria-hidden="true">›</i>':''}`;
+    return canEdit?`<button class="mrow" data-a="editItem" data-c="${esc(c)}">${inner}</button>`:`<div class="mrow">${inner}</div>`;
+  }).join(''):`<p class="empty">${all.length?'No items match your search.':('No items yet.'+(canEdit?' Tap Add item or import a list.':''))}</p>`;
+}
 function render(flash,bump,isNew){
-  const home=cur===null,changed=home!==wasHome;wasHome=home;
-  $('home').hidden=!home;$('detail').hidden=home;$('back').hidden=home;$('bar-home').hidden=!home||!isSupervisor();$('bar-detail').hidden=home;
-  $('title').textContent=home?'Pallets':'Pallet '+cur;
-  if(changed){for(const [el,cl] of [[$(home?'home':'detail'),home?'to-l':'to-r'],[$('title'),'tin']]){el.classList.remove('to-r','to-l','tin');void el.offsetWidth;el.classList.add(cl)}window.scrollTo(0,0)}
+  const itemsPage=showItems,home=!itemsPage&&cur===null,detail=!itemsPage&&cur!==null;
+  const view=itemsPage?'items':home?'home':'detail',changed=view!==wasView;wasView=view;
+  $('home').hidden=!home;$('detail').hidden=!detail;$('itemsview').hidden=!itemsPage;
+  $('back').hidden=home;$('itembtn').hidden=!home;
+  $('bar-home').hidden=!home||!isSupervisor();$('bar-detail').hidden=!detail;$('bar-items').hidden=!itemsPage||!isSupervisor();
+  $('back').setAttribute('aria-label',itemsPage?'Back':'Back to pallets');
+  $('title').textContent=itemsPage?'Item master':home?'Pallets':'Pallet '+cur;
+  if(changed){for(const [el,cl] of [[$(itemsPage?'itemsview':home?'home':'detail'),home?'to-l':'to-r'],[$('title'),'tin']]){el.classList.remove('to-r','to-l','tin');void el.offsetWidth;el.classList.add(cl)}window.scrollTo(0,0)}
+  if(itemsPage){paintItems();return}
   if(home){
     const ids=Object.keys(db.pallets).sort(nat),codes=new Set();let tot=0;
     ids.forEach(p=>{for(const c in db.pallets[p]){codes.add(c);tot+=db.pallets[p][c]}});
@@ -396,7 +494,7 @@ function render(flash,bump,isNew){
   }else{
     const it=db.pallets[cur]||{},cs=Object.keys(it);
     $('dstat').textContent=`${plural(cs.length,'item')}, ${sum(it)} total qty`;
-    $('ilist').innerHTML=cs.length?cs.map((c,i)=>{const ts=db.times[cur]&&db.times[cur][c];return `<li class="irow${c===flash?' flash':''}${c===flash&&isNew?' new':''}" data-row="${esc(c)}"><span class="idx">${i+1}</span><span class="iinfo"><b class="code">${esc(c)}</b>${ts?`<small class="ts">${fmtTs(ts)}</small>`:''}</span><div class="step"><button data-a="dec" data-c="${esc(c)}" aria-label="Decrease ${esc(c)}">−</button><input class="${c===bump?'bump':''}" type="number" inputmode="numeric" min="1" value="${it[c]}" data-c="${esc(c)}" aria-label="Quantity of ${esc(c)}"><button data-a="inc" data-c="${esc(c)}" aria-label="Increase ${esc(c)}">+</button></div><button class="x" data-a="del" data-c="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></li>`}).join(''):'<li class="empty">Nothing scanned yet. Tap Scan, or type a code.</li>';
+    $('ilist').innerHTML=cs.length?cs.map((c,i)=>{const ts=db.times[cur]&&db.times[cur][c],d=itemDesc(c);return `<li class="irow${c===flash?' flash':''}${c===flash&&isNew?' new':''}" data-row="${esc(c)}"><span class="idx">${i+1}</span><span class="iinfo"><b class="code">${codeHtml(c)}</b>${d?`<small class="desc" title="${esc(d)}">${descHtml(d)}</small>`:''}${ts?`<small class="ts">${fmtTs(ts)}</small>`:''}</span><div class="step"><button data-a="dec" data-c="${esc(c)}" aria-label="Decrease ${esc(c)}">−</button><input class="${c===bump?'bump':''}" type="number" inputmode="numeric" min="1" value="${it[c]}" data-c="${esc(c)}" aria-label="Quantity of ${esc(c)}"><button data-a="inc" data-c="${esc(c)}" aria-label="Increase ${esc(c)}">+</button></div><button class="x" data-a="del" data-c="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></li>`}).join(''):'<li class="empty">Nothing scanned yet. Tap Scan, or type a code.</li>';
     const f=document.querySelector('.flash');if(f){if(document.body.classList.contains('scanmode')){const l=$('ilist'),r=f.getBoundingClientRect(),lr=l.getBoundingClientRect();if(r.bottom>lr.bottom)l.scrollTop+=r.bottom-lr.bottom;else if(r.top<lr.top)l.scrollTop-=lr.top-r.top}else f.scrollIntoView({block:'nearest'})}
   }
 }
@@ -425,7 +523,8 @@ function addItem(raw,cam){
     const v=$('vf');v.classList.remove('hit','dup');void v.offsetWidth;v.classList.add('hit');
     beep();showScanOk(c,false);
   }else{
-    addToast('Item added',`${c} on pallet ${cur}`);
+    const d=itemDesc(c);
+    addToast('Item added',`${c}${d?' · '+d:''} on pallet ${cur}`);
   }
   $('code').value='';
 }
@@ -517,6 +616,7 @@ function closeSheet(id){const m=$(id);m.classList.add('closing');clearTimeout(sh
 let replaceArmed=false,replaceTimer,pending=null,clearArmed=false,clearTimer;
 function resetReplace(){clearTimeout(replaceTimer);replaceArmed=false;const b=document.querySelector('[data-a="replace"]');if(b){b.classList.remove('armed');b.textContent='Replace all data'}}
 function resetClearAll(){clearTimeout(clearTimer);clearArmed=false;const b=$('clearalldata');if(b){b.classList.remove('armed');b.querySelector('b').textContent='Clear all data';b.querySelector('small').textContent='Remove every pallet and item'}}
+function resetItemDel(){clearTimeout(itemDelTimer);itemDelArmed=false;const b=$('itemdelbtn');if(b){b.classList.remove('armed');b.textContent='Delete item'}}
 
 function csvParse(text){
   const rows=[];let row=[],cell='',q=false;
@@ -558,6 +658,32 @@ function csvImport(text){
   }
   if(!Object.keys(pallets).length)throw new Error('No valid pallet rows found.');
   return{pallets,times,stats:{pallets:Object.keys(pallets).length,items,units},skipped};
+}
+function itemsCsvImport(text){
+  const rows=csvParse(text);
+  if(!rows.length)throw new Error('The file is empty.');
+  const head=rows[0].map(x=>x.trim().toLowerCase());
+  const find=names=>head.findIndex(h=>names.includes(h));
+  let ci=find(['item','code','item code','item_code','itemcode','sku','barcode']),di=find(['description','desc','item description','item_description','itemdescription','name','detail']),ui=find(['uom','unit','units','unit of measure','unit of measure','unitofmeasure','unit_of_measure','measure']);
+  let start=1;
+  if(ci<0||di<0){ci=0;di=1;ui=rows[0]&&rows[0].length>2?2:-1;start=0}
+  const out={};let n=0;
+  for(let i=start;i<rows.length;i++){
+    const r=rows[i],c=norm(r[ci]),d=String(r[di]==null?'':r[di]).trim(),u=ui>=0?norm(r[ui]):'';
+    if(!okKey(c)||!d)continue;
+    out[c]={description:d,uom:u};n++;
+  }
+  if(!n)throw new Error('No item codes and descriptions found.');
+  return out;
+}
+function itemsJsonImport(text){
+  let raw;
+  try{raw=JSON.parse(String(text).replace(/^\uFEFF/,''))}catch(e){throw new Error('That JSON file could not be parsed.')}
+  if(raw&&typeof raw==='object'&&!Array.isArray(raw)&&raw.pallets)throw new Error('This is a pallet backup, not an item list.');
+  if(raw&&typeof raw==='object'&&!Array.isArray(raw)&&raw.items&&typeof raw.items==='object')raw=raw.items;
+  const out=normItems(raw);
+  if(!Object.keys(out).length)throw new Error('No item codes and descriptions found.');
+  return out;
 }
 function jsonImport(text){
   let raw;
@@ -917,11 +1043,12 @@ function enterApp(){
   $('acctbtn').title=`${u.name} · ${u.role}`;
   applyRole();
   render();
+  if(!navigator.onLine)setTimeout(()=>toast('You are offline','Changes are saved on this device.'),450);
 }
 function signOut(){
   stopScan();
-  cur=null;
-  ['amodal','datamodal','pvmodal','modal'].forEach(id=>{const m=$(id);if(m){m.hidden=true;m.classList.remove('closing')}});
+  cur=null;showItems=false;
+  ['amodal','datamodal','pvmodal','modal','itemmodal'].forEach(id=>{const m=$(id);if(m){m.hidden=true;m.classList.remove('closing')}});
   auth.sessionUserId=null;saveAuth();
   authView='login';authErr='';authEmail='';inviteId=null;waitId=null;
   $('authscreen').hidden=false;
@@ -929,6 +1056,7 @@ function signOut(){
   $('appmain').hidden=true;
   $('bar-home').hidden=true;
   $('bar-detail').hidden=true;
+  $('bar-items').hidden=true;
   renderAuthScreen();
   toast('Signed out','See you next shift.');
 }
@@ -939,6 +1067,7 @@ function applyRole(){
   $('delbtn').hidden=!sup;
   document.querySelectorAll('#datamodal [data-a="pickFile"],#datamodal [data-a="clearAll"]').forEach(el=>el.hidden=!adm);
   document.querySelectorAll('#datamodal [data-a="csv"],#datamodal [data-a="backup"]').forEach(el=>el.hidden=!sup);
+  if(showItems)render();
 }
 
 let acctView='account',approveId=null,approveRole='Operator',rejectId=null;
@@ -1051,8 +1180,8 @@ document.addEventListener('click',e=>{
 });
 
 const act={
-  open:async(p)=>{cur=p;render()},
-  back:()=>{const st=stopScan();cur=null;render();return st},
+  open:async(p)=>{showItems=false;cur=p;render()},
+  back:()=>{const st=stopScan();if(showItems){showItems=false;render();return st}cur=null;render();return st},
   scan:()=>scanning?stopScan():startScan(),
   add:()=>addItem($('code').value),
   clearSearch:()=>{const s=$('search');s.value='';syncClear();clearTimeout(searchTimer);paintResults();s.focus()},
@@ -1085,7 +1214,7 @@ const act={
     const isNew=!db.pallets[id];
     if(isNew){db.pallets[id]={};if(!save()){delete db.pallets[id];toast('Storage full','Could not create the pallet.',1);return}}
     if(isNew){const u=currentUser();if(u)logEvent({type:'create',person:u.name,personId:u.id,role:u.role,pallet:id,target:id,action:'created pallet',note:'New pallet'})}
-    $('modal').hidden=true;cur=id;render();
+    $('modal').hidden=true;showItems=false;cur=id;render();
   },
   delete:async()=>{
     const b=$('delbtn');
@@ -1102,8 +1231,8 @@ const act={
     delTimer=setTimeout(()=>{b.dataset.armed='';b.textContent='Delete pallet'},3500);
   },
   export:()=>{
-    const rows=[['Pallet','Item','Qty','Scanned At']];
-    Object.keys(db.pallets).sort(nat).forEach(p=>Object.entries(db.pallets[p]).forEach(([c,q])=>rows.push([p,c,q,fmtTs(db.times[p]&&db.times[p][c])])));
+    const rows=[['Pallet','Item','Description','Qty','Scanned At']];
+    Object.keys(db.pallets).sort(nat).forEach(p=>Object.entries(db.pallets[p]).forEach(([c,q])=>rows.push([p,c,itemDesc(c),q,fmtTs(db.times[p]&&db.times[p][c])])));
     if(rows.length===1){toast('Nothing to export','Scan some items first.',1);return}
     download('pallet_stock_'+stamp()+'.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
     const u=currentUser();
@@ -1139,7 +1268,80 @@ const act={
     if(u)logEvent({type:'export',person:u.name,personId:u.id,role:u.role,target:'JSON backup',action:'exported',note:'Full data backup'});
     toast('Backup saved','Full JSON backup downloaded.');
   },
+  openItems:()=>{
+    resetClearAll();if(!$('datamodal').hidden)closeSheet('datamodal');
+    stopScan();showItems=true;$('itemsearch').value='';render();
+  },
+  newItem:()=>{
+    if(!isSupervisor())return;
+    editingItem=null;resetItemDel();
+    $('itemtitle').textContent='Add item';
+    const ci=$('itemcode');ci.readOnly=false;ci.value='';
+    $('itemdesc').value='';
+    $('itemuom').value='';
+    $('itemdelbtn').hidden=true;
+    openSheet('itemmodal');
+    setTimeout(()=>ci.focus(),50);
+  },
+  editItem:(p,c)=>{
+    if(!isSupervisor()||!own(items,c))return;
+    editingItem=c;resetItemDel();
+    $('itemtitle').textContent='Edit item';
+    const ci=$('itemcode');ci.readOnly=true;ci.value=c;
+    $('itemdesc').value=items[c].description;
+    $('itemuom').value=items[c].uom||'';
+    $('itemdelbtn').hidden=false;
+    openSheet('itemmodal');
+    setTimeout(()=>$('itemdesc').focus(),50);
+  },
+  saveItem:()=>{
+    if(!isSupervisor())return;
+    const code=norm($('itemcode').value),desc=String($('itemdesc').value||'').trim(),uom=norm($('itemuom').value);
+    if(!okKey(code)){toast('Enter an item code','Item code cannot be empty.',1);return}
+    if(!desc){toast('Enter a description','Description cannot be empty.',1);return}
+    if(editingItem&&code!==editingItem){toast('Code cannot change','Edit or add the other code separately.',1);return}
+    if(!editingItem&&own(items,code)){toast('Item code exists',`${code} is already in the item master. Tap it to edit.`,1);return}
+    const existed=own(items,code),old=existed?items[code]:null,next={description:desc,uom};
+    const prevSaved={...savedItems},prevRemoved=new Set(removedItems);
+    if(own(configItems,code)&&configItems[code].description===desc&&configItems[code].uom===uom){delete savedItems[code];removedItems.delete(code)}
+    else{savedItems[code]=next;removedItems.delete(code)}
+    items=rebuildItems();
+    if(!saveItems()){savedItems=prevSaved;removedItems=prevRemoved;items=rebuildItems();toast('Storage full','The item was not saved.',1);return}
+    const u=currentUser(),fmt=v=>`${v.description}${v.uom?' ('+v.uom+')':''}`;
+    if(u)logEvent({type:'item',person:u.name,personId:u.id,role:u.role,target:code,action:existed?'updated item':'added item',note:existed?`${code}: ${fmt(old)} → ${fmt(next)}`:`${code}: ${fmt(next)}`});
+    editingItem=null;resetItemDel();closeSheet('itemmodal');render();
+    toast(existed?'Item updated':'Item added',`${code} ${existed?'details saved.':'added to the item master.'}`);
+  },
+  deleteItem:()=>{
+    if(!isSupervisor()||!editingItem)return;
+    const b=$('itemdelbtn');
+    if(!itemDelArmed){itemDelArmed=true;b.classList.add('armed');b.textContent='Tap again to delete';clearTimeout(itemDelTimer);itemDelTimer=setTimeout(resetItemDel,3500);return}
+    resetItemDel();
+    const code=editingItem,old=items[code];if(!own(items,code)){editingItem=null;closeSheet('itemmodal');render();return}
+    const prevSaved={...savedItems},prevRemoved=new Set(removedItems);
+    delete savedItems[code];
+    if(own(configItems,code))removedItems.add(code);else removedItems.delete(code);
+    items=rebuildItems();
+    if(!saveItems()){savedItems=prevSaved;removedItems=prevRemoved;items=rebuildItems();toast('Storage full','The item was not removed.',1);return}
+    const u=currentUser();
+    if(u)logEvent({type:'item',person:u.name,personId:u.id,role:u.role,target:code,action:'removed item',note:`${code}: ${old?old.description+(old.uom?' ('+old.uom+')':''):''}`});
+    editingItem=null;closeSheet('itemmodal');render();
+    toast('Item removed',`${code} was removed from the item master.`);
+  },
+  itemClose:()=>{editingItem=null;resetItemDel();closeSheet('itemmodal')},
   pickFile:()=>$('impfile').click(),
+  pickItems:()=>$('impitems').click(),
+  exportItems:()=>{
+    closeSheet('datamodal');
+    const codes=Object.keys(items).sort(nat);
+    if(!codes.length){toast('No item list','Import an item list first.',1);return}
+    const rows=[['Item','Description','Uom']];
+    codes.forEach(c=>rows.push([c,items[c].description,items[c].uom]));
+    download('item_master_'+stamp()+'.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+    const u=currentUser();
+    if(u)logEvent({type:'export',person:u.name,personId:u.id,role:u.role,target:'item list CSV',action:'exported',note:plural(codes.length,'item')});
+    toast('Item list exported','Item codes, descriptions and Uom saved.');
+  },
   merge:()=>{
     if(!pending)return;
     resetReplace();
@@ -1243,15 +1445,40 @@ const act={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.p,b.dataset.c)});
 $('ilist').addEventListener('change',e=>{if(e.target.dataset.c)setQty(e.target.dataset.c,parseInt(e.target.value,10))});
 $('search').addEventListener('input',()=>{syncClear();clearTimeout(searchTimer);searchTimer=setTimeout(paintResults,100)});
+$('itemsearch').addEventListener('input',paintItems);
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')addItem($('code').value)});
+$('itemcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('itemdesc').focus()}});
+$('itemdesc').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('itemuom').focus()}});
+$('itemuom').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act.saveItem()}});
 $('newid').addEventListener('keydown',e=>{if(e.key==='Enter')act.create()});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))act.close()});
+$('itemmodal').addEventListener('click',e=>{if(e.target===$('itemmodal'))act.itemClose()});
 $('photo').addEventListener('click',primeAudio);
 $('photo').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const s=new Html5Qrcode('filedec',{formatsToSupport:FORMATS});const t=await s.scanFile(f,false);s.clear();addItem(t,true)}
   catch(x){toast('No QR code found','Center the code and try again.',1)}
   e.target.value='';
+});
+$('impitems').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f)return;
+  if(f.size>5*1024*1024){toast('Import failed','Keep files under 5 MB.',1);return}
+  try{
+    const text=await f.text();
+    const kind=/\.csv$/i.test(f.name)?'csv':/\.json$/i.test(f.name)?'json':(/^\s*[{[]/.test(text)?'json':'csv');
+    const parsed=kind==='csv'?itemsCsvImport(text):itemsJsonImport(text);
+    const count=Object.keys(parsed).length;
+    const prevSaved={...savedItems},prevRemoved=new Set(removedItems),prevItems=items;
+    savedItems={...savedItems,...parsed};
+    for(const c of Object.keys(parsed))removedItems.delete(c);
+    items=rebuildItems();
+    if(!saveItems()){savedItems=prevSaved;removedItems=prevRemoved;items=prevItems;throw new Error('Storage is full — the item list was not saved.')}
+    closeSheet('datamodal');render();
+    const u=currentUser();
+    if(u)logEvent({type:'import',person:u.name,personId:u.id,role:u.role,target:f.name,action:'imported item list',note:plural(count,'item')});
+    toast('Item list imported',`${plural(count,'item')} loaded from ${f.name}.`);
+  }catch(x){toast('Import failed',x&&x.message?x.message:'Try another file.',1)}
 });
 $('impfile').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';
@@ -1289,9 +1516,11 @@ document.addEventListener('change',e=>{
   drawAccount();
   toast('Role updated',`${x.name} is now ${role}.`);
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('amodal').hidden)act.acctClose();else if(!$('pvmodal').hidden)act.pvClose();else if(!$('datamodal').hidden)act.dataClose()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('itemmodal').hidden)act.itemClose();else if(!$('amodal').hidden)act.acctClose();else if(!$('pvmodal').hidden)act.pvClose();else if(!$('datamodal').hidden)act.dataClose()});
 addEventListener('resize',watchVf);
 addEventListener('orientationchange',watchVf);
+addEventListener('offline',()=>toast('You are offline','Changes are saved on this device.'));
+addEventListener('online',()=>toast('Back online','Connection restored.'));
 let persistTried=false;
 function requestPersistence(){
   try{
